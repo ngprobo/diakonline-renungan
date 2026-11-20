@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Prototipe DiakonLine Renungan: renungan harian yang bisa dibaca dan didengarkan.">
+<meta property="og:title" content="DiakonLine Renungan — Prototipe v5">
+<meta property="og:description" content="Coba prototipe: beranda kategori, pembaca ikut baca, pemutar audio, dan studio penulis.">
+<title>DiakonLine Renungan — Prototipe v5</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page-bg:#F6F4EF;--page-card:#FFFFFF;--page-ink:#1E2A2B;--page-ink2:#5B6667;--page-mute:#98A1A2;--page-line:#E4E0D7;--page-accent:#1F6F5C;--page-accent-soft:#E3F0EB;--page-amber:#F4E3C1;--page-red:#C0392B;--page-red-soft:#FDECEC;--page-dark:#14201F;
+--page-sans:'Manrope',-apple-system,'Segoe UI',sans-serif;--page-serif:'Lora',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#DCD8CF;font-family:var(--page-sans);color:var(--page-ink);display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:20px;min-height:100vh;flex-wrap:wrap}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,textarea,select{font-family:inherit;font-size:13px;color:var(--page-ink)}
+.side{width:300px;min-width:0;font-size:13px}
+.side h1{font-size:20px;font-weight:800;margin-bottom:4px}
+.side p{color:var(--page-ink2);line-height:1.5;margin-bottom:12px}
+.sidebox{background:var(--page-card);border:1px solid var(--page-line);border-radius:12px;padding:14px;margin-bottom:12px}
+.sidebox h3{font-size:12px;color:var(--page-mute);font-weight:700;margin-bottom:8px}
+.navlist button{display:block;width:100%;text-align:left;padding:7px 8px;border-radius:8px;font-size:12.5px}
+.navlist button:hover{background:var(--page-accent-soft)}
+.navlist code{font-size:10.5px;color:var(--page-accent);font-weight:700;margin-right:6px}
+.toggle{display:flex;align-items:center;gap:8px;font-weight:600}
+.phone{width:390px;height:820px;background:var(--page-bg);border-radius:40px;border:10px solid var(--page-dark);position:relative;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.25);flex-shrink:0}
+.screen{position:absolute;inset:0;overflow-y:auto;padding-bottom:150px;display:none}
+.screen.on{display:block}
+/* component labels */
+.lbl{position:relative}
+body.showlbl .lbl{outline:1.5px dashed rgba(31,111,92,.55);outline-offset:-1px}
+body.showlbl .lbl::before{content:attr(data-c);position:absolute;top:0;left:0;z-index:30;background:var(--page-accent);color:#fff;font:700 9px/1 var(--page-sans);padding:3px 5px;border-radius:0 0 6px 0;pointer-events:none}
+body.showlbl .screen[data-p]::after{content:attr(data-p);position:sticky;bottom:150px;display:block;margin:0 auto;width:max-content;background:var(--page-red);color:#fff;font:800 10px var(--page-sans);padding:4px 8px;border-radius:6px;z-index:40}
+/* topbar */
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 10px;position:sticky;top:0;background:var(--page-bg);z-index:10}
+.brand{font-weight:800;font-size:17px}.brand span{color:var(--page-accent)}
+.topr{display:flex;gap:8px;align-items:center}
+.btn-write{background:var(--page-ink);color:#fff;font-weight:700;font-size:12.5px;padding:8px 14px;border-radius:20px}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--page-accent-soft);border:1.5px solid var(--page-accent);color:var(--page-accent);font-weight:800;font-size:11px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 18px 12px;scrollbar-width:none}
+.chip{white-space:nowrap;padding:7px 13px;border-radius:18px;background:var(--page-card);border:1px solid var(--page-line);font-size:12.5px;font-weight:600}
+.chip.on{background:var(--page-accent);color:#fff;border-color:var(--page-accent)}
+/* hero */
+.hero{margin:4px 18px 18px;background:var(--page-dark);color:#fff;border-radius:20px;padding:20px;position:relative;overflow:hidden}
+.hero .k{font-size:11.5px;color:#9FD3C2;font-weight:700}
+.hero h2{font-family:var(--page-serif);font-size:25px;line-height:1.2;margin:8px 0 6px;font-weight:600}
+.hero .v{font-size:13px;color:#C9D6D3}
+.hero .by{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:#C9D6D3}
+.hero .acts{display:flex;gap:8px;margin-top:16px}
+.play{background:#fff;color:var(--page-dark);font-weight:800;padding:10px 18px;border-radius:24px;font-size:13px}
+.ghost{border:1px solid rgba(255,255,255,.3);padding:10px 14px;border-radius:24px;font-size:12.5px;font-weight:600}
+.streak{margin:0 18px 18px;font-size:12.5px;color:var(--page-ink2);display:flex;gap:6px;align-items:center}
+.dots{display:flex;gap:4px}.dots i{width:9px;height:9px;border-radius:50%;background:var(--page-line)}.dots i.f{background:var(--page-accent)}
+.shelf{margin-bottom:22px}
+.shelf-h{display:flex;justify-content:space-between;align-items:baseline;padding:0 18px 10px}
+.shelf-h h3{font-size:16px;font-weight:800}.shelf-h small{color:var(--page-mute);font-size:12px}
+.row{display:flex;gap:12px;overflow-x:auto;padding:0 18px;scrollbar-width:none}
+.tile{width:150px;flex-shrink:0;text-align:left}
+.cover{height:150px;border-radius:14px;padding:12px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;position:relative}
+.cover .ref{font-family:var(--page-serif);font-size:17px;line-height:1.2}
+.cover .cat{font-size:10px;font-weight:800;opacity:.85}
+.cover .dur{font-size:10.5px;font-weight:700;background:rgba(0,0,0,.25);padding:2px 7px;border-radius:10px;align-self:flex-start}
+.tile .t{font-weight:700;font-size:13px;margin-top:2px;line-height:1.3}
+.tile .d{font-size:11px;color:var(--page-accent);font-weight:700;margin-top:6px}
+.tile .a{font-size:11.5px;color:var(--page-mute);margin-top:2px}
+.c-umum{background:#1F6F5C}.c-parents{background:#C8793A}.c-bez{background:#2F4A6B}.c-khotbah{background:#3A2F2A}.c-kes{background:#7A4E6E}.c-seri{background:#5E6B3A}.c-audio{background:#5A2A2A}
+.khead{background:var(--page-dark);color:#fff;padding:14px 22px 22px;text-align:center}
+.kcover{width:190px;height:190px;margin:0 auto;border-radius:14px;display:flex;flex-direction:column;justify-content:flex-end;padding:16px;text-align:left;color:#fff;overflow:hidden;background-size:cover;background-position:center}
+.kcover small{font-size:10px;font-weight:800;opacity:.75}.kcover b{font-family:var(--page-serif);font-size:21px;line-height:1.15}
+.khead h2{font-size:18px;margin-top:16px}.khead .au{font-size:12.5px;color:#A9B8B5;margin-top:3px}
+.kplay{margin:16px auto 0;display:block;width:220px;background:#fff;color:var(--page-dark);font-weight:800;padding:11px;border-radius:12px}
+.kdesc{font-size:12.5px;color:#C9D6D3;margin-top:14px;line-height:1.5;text-align:left}.kmeta{font-size:11.5px;color:#8FA19D;margin-top:8px;text-align:left}
+.ep{padding:14px 20px;border-bottom:1px solid var(--page-line);background:var(--page-card)}
+.ep .d{font-size:10.5px;font-weight:800;color:var(--page-mute)}.ep .t{font-weight:800;font-size:14px;margin:3px 0;cursor:pointer}.ep .s{font-size:12px;color:var(--page-ink2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ep .s.none{font-style:italic;color:var(--page-mute)}
+.ep .rw{display:flex;align-items:center;gap:10px;margin-top:10px}.ep .pb2{width:30px;height:30px;border-radius:50%;background:var(--page-accent-soft);color:var(--page-accent);font-weight:900;font-size:11px}
+.ep .bar{width:90px;height:3px;background:var(--page-line);border-radius:2px}.ep .bar i{display:block;height:100%;background:var(--page-accent)}
+.ep .l{font-size:12px;font-weight:700;color:var(--page-accent)}
+.sbadge{font-size:10px;font-weight:800;color:#5A2A2A;background:#F3E6E6;padding:2px 7px;border-radius:8px;margin-left:6px}
+.mini .x{color:#A9B8B5;font-weight:800;font-size:15px;padding:0 4px}
+.etag{display:inline-block;font:700 11px var(--page-sans);padding:5px 9px;border-radius:12px;background:#EEE9F6;color:#5B3E8A;margin:0 4px 6px 0}
+.script .tt{background:#EEE9F6;color:#5B3E8A;border-radius:3px;font-weight:700}
+.nextup{font-size:11.5px;color:#A9B8B5;text-align:center;margin-bottom:10px}
+/* bottom nav + mini */
+.mini{position:absolute;left:10px;right:10px;bottom:72px;background:var(--page-dark);color:#fff;border-radius:14px;padding:9px 10px;display:none;align-items:center;gap:10px;z-index:20}
+.mini.on{display:flex}
+.mini .sq{width:38px;height:38px;border-radius:8px;flex-shrink:0}
+.mini .mt{flex:1;min-width:0}.mini .mt b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mini .mt span{font-size:11px;color:#A9B8B5}
+.mini .pb{position:absolute;left:10px;right:10px;bottom:3px;height:2px;background:rgba(255,255,255,.15);border-radius:2px}.mini .pb i{display:block;height:100%;background:#9FD3C2;width:0}
+.ibtn{width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:800}
+.mini .ibtn{background:#fff;color:var(--page-dark)}
+.bnav{position:absolute;left:0;right:0;bottom:0;height:66px;background:var(--page-card);border-top:1px solid var(--page-line);display:flex;z-index:21}
+.bnav button{flex:1;font-size:11px;font-weight:600;color:var(--page-mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.bnav button.on{color:var(--page-accent)}
+.bnav svg{width:21px;height:21px}
+/* reader */
+.rhead{padding:6px 22px 0}
+.back{font-size:13px;font-weight:700;color:var(--page-ink2);padding:16px 18px 4px;display:block}
+.badge{display:inline-block;font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:10px;background:var(--page-accent-soft);color:var(--page-accent)}
+.badge.ai{background:#EEE9F6;color:#5B3E8A}
+.rhead h1{font-family:var(--page-serif);font-size:27px;line-height:1.25;margin:10px 0 12px;font-weight:600}
+.author{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--page-line);border-bottom:1px solid var(--page-line)}
+.author b{font-size:13px;display:block}.author span{font-size:11.5px;color:var(--page-mute)}
+.author .follow{margin-left:auto;font-size:12px;font-weight:700;color:var(--page-accent);border:1px solid var(--page-accent);padding:5px 12px;border-radius:16px}
+.actbar{display:flex;gap:8px;padding:12px 22px;flex-wrap:wrap}
+.pill{border:1px solid var(--page-line);background:var(--page-card);padding:8px 12px;border-radius:18px;font-size:12px;font-weight:700}
+.pill.pri{background:var(--page-accent);color:#fff;border-color:var(--page-accent)}
+.seg{margin:4px 14px;padding:10px 12px;border-radius:12px;transition:background .3s;cursor:pointer;line-height:1.7;font-size:15.5px}
+.seg.on{background:var(--page-amber)}
+.seg.verse{background:var(--page-card);border-left:3px solid var(--page-accent);font-family:var(--page-serif);font-style:italic;font-size:16px}
+.seg.verse.on{background:var(--page-amber)}
+.seg.verse small{display:block;font-style:normal;font-family:var(--page-sans);font-weight:800;font-size:11.5px;color:var(--page-accent);margin-bottom:4px}
+.seg.prayer{font-style:italic;color:var(--page-ink2)}
+.sech{font-size:11.5px;font-weight:800;color:var(--page-mute);padding:14px 26px 0}
+.tags{display:flex;gap:6px;flex-wrap:wrap;padding:14px 22px}
+.tag{font-size:11.5px;padding:4px 10px;border-radius:12px;background:var(--page-card);border:1px solid var(--page-line);color:var(--page-ink2)}
+.note{margin:12px 22px;padding:12px;border:1px dashed var(--page-line);border-radius:12px}
+.note textarea{width:100%;border:none;background:transparent;resize:none;height:48px;outline:none}
+/* full player */
+.full{position:absolute;inset:0;background:var(--page-dark);color:#fff;z-index:50;display:none;flex-direction:column;padding:20px}
+.full.on{display:flex}
+.full .art{height:240px;border-radius:18px;margin:20px 0;display:flex;align-items:flex-end;padding:18px;font-family:var(--page-serif);font-size:26px}
+.full h2{font-size:19px}.full .sub{color:#A9B8B5;font-size:13px;margin-top:4px}
+.scrub{width:100%;margin-top:20px;accent-color:#9FD3C2}
+.times{display:flex;justify-content:space-between;font-size:11px;color:#A9B8B5}
+.ctrls{display:flex;justify-content:space-between;align-items:center;margin:20px 6px}
+.ctrls .big{width:64px;height:64px;border-radius:50%;background:#fff;color:var(--page-dark);font-size:20px;font-weight:900}
+.ctrls button{font-weight:800;font-size:13px}
+.lyric{flex:1;overflow:auto;background:rgba(255,255,255,.06);border-radius:14px;padding:14px;font-size:14px;line-height:1.6;color:#C9D6D3}
+.lyric p{margin-bottom:10px;cursor:pointer}.lyric p.on{color:#fff;font-weight:700}
+/* modal / sheet */
+.sheet{position:absolute;inset:0;background:rgba(20,32,31,.5);z-index:60;display:none;align-items:flex-end}
+.sheet.on{display:flex}
+.sheet .box{background:var(--page-card);width:100%;border-radius:22px 22px 0 0;padding:22px 20px 30px}
+.sheet h3{font-size:18px;font-weight:800;margin-bottom:6px}
+.sheet p{font-size:13px;color:var(--page-ink2);margin-bottom:14px;line-height:1.5}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11.5px;font-weight:700;color:var(--page-ink2);margin-bottom:5px}
+.field input,.field textarea,.field select{width:100%;padding:10px 12px;border:1px solid var(--page-line);border-radius:10px;background:#fff}
+.field textarea{min-height:80px;resize:vertical;line-height:1.5}
+.cta{width:100%;background:var(--page-accent);color:#fff;font-weight:800;padding:13px;border-radius:12px;font-size:14px}
+.cta:disabled{opacity:.4}
+.link{color:var(--page-accent);font-weight:700;font-size:13px}
+.waprev{background:#E7F6E4;border-radius:10px;padding:12px;font-size:12.5px;white-space:pre-wrap;line-height:1.5;margin-bottom:14px}
+/* studio */
+.stud-tabs{display:flex;gap:6px;padding:0 18px 12px}
+.stud-tabs button{flex:1;padding:10px 6px;border-radius:12px;border:1px solid var(--page-line);background:var(--page-card);font-size:11.5px;font-weight:700;line-height:1.3}
+.stud-tabs button.on{border-color:var(--page-accent);background:var(--page-accent-soft);color:var(--page-accent)}
+.panel{margin:0 18px 14px;background:var(--page-card);border:1px solid var(--page-line);border-radius:14px;padding:14px}
+.panel h4{font-size:13px;font-weight:800;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.drop{border:2px dashed var(--page-line);border-radius:12px;padding:22px;text-align:center;font-size:12.5px;color:var(--page-ink2)}
+.drop b{display:block;color:var(--page-ink);font-size:14px;margin-bottom:4px}
+.script{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;line-height:1.6;background:#F8F7F3;border-radius:10px;padding:10px;white-space:pre-wrap;max-height:180px;overflow:auto}
+.script mark{background:var(--page-amber);border-radius:3px}
+.status{display:flex;gap:4px;margin-bottom:4px}
+.status span{flex:1;height:5px;border-radius:3px;background:var(--page-line)}.status span.f{background:var(--page-accent)}
+.stxt{font-size:11px;color:var(--page-mute);display:flex;justify-content:space-between}
+.lr{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--page-line);font-size:12.5px}.lr:last-child{border:none}
+.lr .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.lr .tx{flex:1;min-width:0;cursor:pointer}.lr .tx b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lr .tx span{color:var(--page-mute);font-size:11px}
+.lr .ac{font-size:11.5px;font-weight:700;color:var(--page-accent);padding:4px 6px}
+.list .it{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--page-line)}
+.list .it:last-child{border:none}
+.list .sq{width:40px;height:40px;border-radius:9px;flex-shrink:0}
+.list .tx{flex:1;min-width:0}.list .tx b{font-size:13px;display:block}.list .tx span{font-size:11px;color:var(--page-mute)}
+.st{font-size:10.5px;font-weight:800;padding:3px 8px;border-radius:10px}
+.st.draft{background:#EEE;color:#666}.st.proc{background:#FFF3D6;color:#8A5A00}.st.pub{background:var(--page-accent-soft);color:var(--page-accent)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid2>*{min-width:0}
+.guide h5{font-size:12.5px;font-weight:800;margin:12px 0 6px}
+.guide table{width:100%;border-collapse:collapse;font-size:11.5px}
+.guide td{padding:5px 4px;border-bottom:1px solid var(--page-line);vertical-align:top}
+.guide td:first-child{color:var(--page-red);text-decoration:line-through;text-decoration-color:rgba(192,57,43,.4)}
+.guide td:last-child{color:var(--page-accent);font-weight:600}
+.toast{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:var(--page-ink);color:#fff;font-size:12.5px;font-weight:600;padding:9px 14px;border-radius:20px;z-index:80;display:none;max-width:330px;text-align:center}
+.prof-h{text-align:center;padding:10px 22px 16px}
+.prof-h .avatar{width:72px;height:72px;font-size:24px;margin-bottom:10px}
+.prof-h h2{font-size:20px}.prof-h p{font-size:12.5px;color:var(--page-ink2);margin-top:4px;line-height:1.5}
+.logout{background:var(--page-red-soft);border:1px solid #E8D0CE;color:var(--page-red);font-weight:700;font-size:12px;padding:6px 12px;border-radius:16px}
+.searchbar{margin:4px 18px 14px;padding:12px 14px;border-radius:12px;border:1px solid var(--page-line);background:var(--page-card);width:calc(100% - 36px)}
+body.embed{padding:0;background:transparent;display:block;min-height:0}body.embed .side{display:none}body.embed .phone{margin:0;box-shadow:none}
+@media (max-width:640px){body{padding:0;background:var(--page-bg)}.side{display:none}.phone{width:100vw;height:100vh;height:100dvh;border:none;border-radius:0;box-shadow:none}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head>
+<body class="showlbl">
+
+<div class="side">
+  <h1>DiakonLine Renungan</h1>
+  <p>Prototipe v5. Satu web untuk jemaat dan tim gembala. Membaca bebas; menulis perlu masuk.</p>
+  <div class="sidebox"><label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('showlbl',this.checked)"> Tampilkan nama halaman &amp; komponen</label></div>
+  <div class="sidebox navlist"><h3>SISI JEMAAT</h3>
+    <button onclick="go('home')"><code>P1</code>Beranda</button>
+    <button onclick="openPost(0)"><code>P2</code>Pembaca Renungan</button>
+    <button onclick="openFull()"><code>P3</code>Pemutar Penuh</button>
+    <button onclick="go('cari')"><code>P4</code>Jelajah &amp; Cari</button>
+    <button onclick="go('pustaka')"><code>P5</code>Pustaka Saya</button>
+    <button onclick="openAuthor('Pdt. Budi Santoso')"><code>P6</code>Profil Penulis</button>
+    <button onclick="openKanal('audio')"><code>P14</code>Halaman Kanal</button>
+    <h3 style="margin-top:12px">MASUK &amp; STUDIO</h3>
+    <button onclick="logout();clickWrite()"><code>P7</code>Masuk / Daftar (gerbang Tulis)</button>
+    <button onclick="ensureLogin();go('studio')"><code>P8</code>Studio — Dasbor Tulisan</button>
+    <button onclick="ensureLogin();newPost('ketik')"><code>P9</code>Editor · Ketik Teks</button>
+    <button onclick="ensureLogin();newPost('dok')"><code>P10</code>Editor · Upload Dokumen</button>
+    <button onclick="ensureLogin();newPost('mp3')"><code>P11</code>Editor · Upload MP3 Khotbah</button>
+    <button onclick="ensureLogin();openPublish()"><code>P12</code>Lembar Terbitkan</button>
+    <button onclick="ensureLogin();go('panduan')"><code>P13</code>Panduan Menulis untuk Suara</button>
+    <button onclick="ensureLogin();openKanalSet('audio')"><code>P15</code>Pengaturan Kanal</button>
+  </div>
+  <div class="sidebox"><h3>DATA DEMO</h3><p style="margin:0 0 8px">Draf, tulisan terbit, simpanan, dan catatan disimpan di browser ini dan tetap ada setelah halaman dimuat ulang.</p><button class="pill" onclick="resetDemo()">Reset data demo</button></div>
+  <div class="sidebox"><h3>CATATAN PROTOTIPE</h3><p style="margin:0">Audio memakai suara bawaan browser (id-ID) bila tersedia; bila tidak, pemutar berjalan dengan timer supaya sorotan karaoke tetap bisa dicoba. Unduh MP3 dan transkrip masih simulasi.</p></div>
+</div>
+
+<div class="phone" id="phone">
+<div class="toast" id="toast"></div>
+
+<!-- P1 HOME -->
+<section class="screen on" id="s-home" data-p="P1 · Beranda">
+  <div class="top lbl" data-c="C1 Topbar"><div class="brand">Diakon<span>Line</span> · Renungan</div><div class="topr" id="topR"></div></div>
+  <div class="chips lbl" data-c="C2 Filter Kategori" id="chips"></div>
+  <div class="hero lbl" data-c="C3 Kartu Renungan Hari Ini" id="hero"></div>
+  <div class="streak lbl" data-c="C4 Jejak Saat Teduh"><div class="dots"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div> 4 hari minggu ini. Tidak apa-apa bila terlewat.</div>
+  <div id="shelves"></div>
+</section>
+
+<!-- P2 READER -->
+<section class="screen" id="s-read" data-p="P2 · Pembaca Renungan">
+  <button class="back" onclick="go('home')">← Kembali</button>
+  <div id="reader"></div>
+</section>
+
+<!-- P4 SEARCH -->
+<section class="screen" id="s-cari" data-p="P4 · Jelajah & Cari">
+  <div class="top"><div class="brand">Jelajah</div></div>
+  <input class="searchbar lbl" data-c="C20 Kolom Cari" placeholder="Cari judul, ayat, atau penulis" oninput="doSearch(this.value)">
+  <div class="panel lbl" data-c="C21 Hasil Cari"><div class="list" id="searchRes"></div></div>
+</section>
+
+<!-- P5 LIBRARY -->
+<section class="screen" id="s-pustaka" data-p="P5 · Pustaka Saya">
+  <div class="top"><div class="brand">Pustaka Saya</div></div>
+  <div class="chips lbl" data-c="C22 Filter Pustaka" id="libF"></div>
+  <div class="lbl" data-c="C23 Daftar Baris" id="libRows" style="margin:0 18px;background:var(--page-card);border:1px solid var(--page-line);border-radius:14px;padding:0 12px"></div>
+</section>
+
+<!-- P6 AUTHOR -->
+<section class="screen" id="s-author" data-p="P6 · Profil Penulis">
+  <button class="back" onclick="go('home')">← Kembali</button>
+  <div id="authorBox"></div>
+</section>
+
+<!-- P14 KANAL -->
+<section class="screen" id="s-kanal" data-p="P14 · Halaman Kanal"><div id="kanalBox"></div></section>
+
+<!-- P15 KANAL SETTINGS -->
+<section class="screen" id="s-kanalset" data-p="P15 · Pengaturan Kanal (admin)">
+  <button class="back" onclick="go('studio')">← Studio</button>
+  <div class="panel lbl" data-c="C60 Pilih Kanal"><div class="field" style="margin:0"><label>Kanal (1 kategori = 1 kanal)</label><select id="ksCat" onchange="loadKS()"></select></div></div>
+  <div class="panel lbl" data-c="C61 Sampul Kanal">
+    <h4>Sampul kanal <span style="font-size:11px;color:var(--page-mute);font-weight:600">persegi, min. 1400×1400 px</span></h4>
+    <div style="display:flex;gap:12px;align-items:center"><div class="kcover" id="ksPrev" style="width:110px;height:110px;padding:10px"></div>
+    <div style="flex:1;min-width:0"><input type="file" accept="image/*" id="ksFile" onchange="ksImg(this)" style="font-size:11.5px;width:100%"><button class="link" style="margin-top:8px" onclick="ksClear()">Pakai sampul bawaan</button></div></div>
+  </div>
+  <div class="panel lbl" data-c="C62 Info Kanal">
+    <div class="field"><label>Nama kanal</label><input id="ksName"></div>
+    <div class="field"><label>Deskripsi</label><textarea id="ksDesc"></textarea></div>
+    <div class="field"><label>Jadwal terbit</label><input id="ksJad" placeholder="Diperbarui setiap Minggu"></div>
+    <div class="grid2"><button class="pill" onclick="openKanal($('ksCat').value)">Lihat kanal</button><button class="pill pri" onclick="saveKS()">Simpan</button></div>
+  </div>
+</section>
+
+<!-- P8 STUDIO -->
+<section class="screen" id="s-studio" data-p="P8 · Studio — Dasbor Tulisan">
+  <div class="top lbl" data-c="C1 Topbar (mode Studio)"><div class="brand">Studio</div><div class="topr"><button class="logout" onclick="logout();go('home')">Keluar</button><span class="avatar" id="stAv">HT</span></div></div>
+  <div class="panel lbl" data-c="C30 Pilih Cara Menulis"><h4>Mulai tulisan baru</h4>
+    <div class="grid2" style="grid-template-columns:1fr 1fr 1fr">
+      <button class="pill" onclick="newPost('ketik')">Ketik<br>teks</button>
+      <button class="pill" onclick="newPost('dok')">Upload<br>dokumen</button>
+      <button class="pill" onclick="newPost('mp3')">Upload<br>MP3 khotbah</button>
+    </div></div>
+  <div class="panel lbl" data-c="C31 Daftar Tulisan & Status"><h4>Tulisan saya <small style="color:var(--page-mute);font-weight:600">status audio</small></h4><div class="list" id="myPosts"></div></div>
+  <div class="panel lbl" data-c="C41 Pintasan Pengaturan Kanal"><h4>Pengaturan kanal <button class="link" onclick="openKanalSet('audio')">Buka</button></h4><p style="font-size:12px;color:var(--page-ink2)">Khusus admin: sampul, nama, deskripsi, dan jadwal setiap kanal.</p></div>
+  <div class="panel lbl" data-c="C32 Pintasan Panduan"><h4>Panduan menulis untuk suara <button class="link" onclick="go('panduan')">Buka</button></h4><p style="font-size:12px;color:var(--page-ink2)">Contoh penulisan ayat, angka, singkatan, dan pelafalan supaya hasil suara terdengar wajar.</p></div>
+</section>
+
+<!-- P9-11 EDITOR -->
+<section class="screen" id="s-editor" data-p="P9–P11 · Editor">
+  <button class="back" onclick="go('studio')">← Studio</button>
+  <div class="stud-tabs lbl" data-c="C33 Pilih Sumber Konten">
+    <button data-m="ketik" onclick="openEditor('ketik')">P9<br>Ketik teks</button>
+    <button data-m="dok" onclick="openEditor('dok')">P10<br>Upload dokumen</button>
+    <button data-m="mp3" onclick="openEditor('mp3')">P11<br>Upload MP3</button>
+  </div>
+  <div id="edUpload"></div>
+  <div class="panel lbl" data-c="C35 Form Terstruktur" id="edForm">
+    <div class="grid2 lbl" data-c="C35a Kategori & Usia">
+      <div class="field"><label>Kategori</label><select id="fCat" onchange="ageToggle()">
+        <option value="umum">Renungan Harian (Jemaat Umum)</option><option value="parents">For Parents</option><option value="bez">Renungan Bezaleel</option><option value="khotbah">Khotbah Minggu (ringkasan teks)</option><option value="audio">Audio Khotbah</option><option value="kes">Kesaksian</option><option value="sharing">Sharing</option></select></div>
+      <div class="field" id="ageF" style="display:none"><label>Kelompok usia anak</label><select id="fAge"><option>Batita 0–3</option><option>Kecil 4–6</option><option>Tengah 7–9</option><option>Besar 10–12</option></select></div>
+    </div>
+    <div class="field lbl" data-c="C35b Seri"><label>Seri (opsional)</label><select id="fSeri" onchange="if(this.value==='__new')openSeri()"></select></div>
+    <div class="field"><label>Judul</label><input id="fTitle" value="Gembala yang Tidak Pernah Lelah"></div>
+    <div class="grid2">
+      <div class="field"><label>Referensi ayat</label><input id="fRef" value="Mzm. 23:1-3"></div>
+      <div class="field"><label>Tanggal tayang</label><input id="fDate" type="date" value="2026-11-23"></div>
+    </div>
+    <div class="field"><label>Isi ayat</label><textarea id="fVerse">TUHAN adalah gembalaku, takkan kekurangan aku. Ia membaringkan aku di padang yang berumput hijau, Ia membimbing aku ke air yang tenang.</textarea></div>
+    <div id="mp3Hint" style="display:none;font-size:11.5px;color:var(--page-accent);font-weight:700;margin-bottom:10px">Audio Khotbah: semua kolom di bawah opsional. Jemaat hanya mendengarkan.</div>
+    <div class="field" id="fBodyF"><label>Isi renungan</label><textarea id="fBody" style="min-height:120px">Banyak dari kita bangun pagi dengan daftar kekhawatiran. Pemazmur memulai dengan pengakuan sederhana: Tuhan adalah gembalaku.
+
+Gembala tidak menunggu domba menjadi kuat. Ia datang ketika domba lelah, dan membawanya ke tempat yang tenang.
+
+Hari ini, sebutkan satu kekhawatiranmu, lalu serahkan kepada Gembala yang tidak pernah lelah.</textarea></div>
+    <div class="field"><label>Doa penutup</label><textarea id="fPray">Tuhan Yesus, Engkaulah gembalaku. Tuntun aku hari ini ke air yang tenang. Amin.</textarea></div>
+  </div>
+  <div class="panel lbl" data-c="C36 Suara & Bahasa" id="pVoice">
+    <h4>Suara &amp; bahasa</h4>
+    <div class="grid2">
+      <div class="field"><label>Bahasa</label><select id="fLang"><option>Bahasa Indonesia</option><option disabled>English (segera)</option></select></div>
+      <div class="field"><label>Suara</label><select id="fVoice"><option>Standar — Pria Tenang</option><option>Standar — Wanita Lembut</option><option>Narator Hangat</option><option>Pdt. Budi Santoso (Suara AI)</option></select></div>
+    </div>
+    <div class="grid2"><button class="pill" onclick="previewOne()">Pratinjau 1 kalimat</button><button class="pill" onclick="toggleScript()">Lihat naskah suara</button></div>
+    <div id="scriptBox" style="display:none;margin-top:10px"><div style="font-size:11px;color:var(--page-mute);margin-bottom:5px">Hasil normalisasi. Bagian berwarna diubah otomatis.</div><div class="script" id="scriptOut"></div></div>
+  </div>
+  <div class="panel lbl" data-c="C37 Tag Ekspresi Suara" id="pTags">
+    <h4>Tag ekspresi suara <button class="link" onclick="autoTags()">Usulkan otomatis</button></h4>
+    <p style="font-size:11.5px;color:var(--page-ink2);line-height:1.5;margin-bottom:8px">Ketuk tag untuk menyisipkannya di posisi kursor pada Isi renungan. Mesin suara membacanya sebagai arahan intonasi, bukan sebagai kata.</p>
+    <div><button class="etag" onclick="insertTag('[jeda]')">[jeda]</button><button class="etag" onclick="insertTag('[jeda panjang]')">[jeda panjang]</button><button class="etag" onclick="insertTag('[hangat]')">[hangat]</button><button class="etag" onclick="insertTag('[lembut]')">[lembut]</button><button class="etag" onclick="insertTag('[pelan]')">[pelan]</button><button class="etag" onclick="insertTag('[tegas]')">[tegas]</button><button class="etag" onclick="insertTag('[penuh harap]')">[penuh harap]</button><button class="etag" onclick="insertTag('[penekanan]')">[penekanan]</button></div>
+  </div>
+  <div class="panel lbl" data-c="C38 Generate & Status Audio" id="pAudio">
+    <h4>Audio <span style="font-size:11px;color:var(--page-mute);font-weight:600">bisa dibuat walau masih draf</span></h4>
+    <div class="status" id="stBar"><span></span><span></span><span></span></div>
+    <div class="stxt"><span>1 Naskah dinormalisasi</span><span>2 Audio dibuat</span><span>3 Audio siap</span></div>
+    <div id="audNote" style="font-size:11.5px;color:var(--page-ink2);margin-top:8px;line-height:1.5">Belum ada audio. Langkah 1 menyala saat naskah suara dibuat (Lihat naskah suara atau Generate).</div>
+    <div class="grid2" style="margin-top:12px"><button class="pill" onclick="generate()">Generate audio</button><button class="pill" id="dlBtn" onclick="dlMp3()" style="opacity:.4">Unduh MP3</button></div>
+  </div>
+  <div style="padding:0 18px 20px" class="lbl" data-c="C38a Bilah Simpan & Terbit"><div class="grid2" style="grid-template-columns:1fr 1fr 1fr"><button class="pill" onclick="saveDraft()">Simpan draf</button><button class="pill" onclick="previewPost()">Pratinjau</button><button class="pill pri" onclick="openPublish()">Terbitkan…</button></div><div id="edInfo" style="font-size:11px;color:var(--page-mute);margin-top:8px;text-align:center">Tulisan baru · belum disimpan</div></div>
+</section>
+
+<!-- P13 GUIDE -->
+<section class="screen" id="s-panduan" data-p="P13 · Panduan Menulis untuk Suara">
+  <button class="back" onclick="go('studio')">← Studio</button>
+  <div class="rhead"><h1 style="font-size:23px">Tulis untuk telinga, bukan untuk mata</h1><p style="font-size:13px;color:var(--page-ink2);line-height:1.5">Mesin suara membaca persis apa yang tertulis. Kolom kiri adalah tulisan yang membingungkan mesin; kolom kanan adalah yang dibacakan setelah dinormalisasi.</p></div>
+  <div class="panel guide lbl" data-c="C40 Isi editing.md">
+    <h5>1. Ayat Alkitab</h5><table><tr><td>Mzm. 23:1-3</td><td>Mazmur pasal dua puluh tiga ayat satu sampai tiga</td></tr><tr><td>1 Kor. 13:4</td><td>Satu Korintus pasal tiga belas ayat empat</td></tr><tr><td>Yoh 3:16</td><td>Yohanes pasal tiga ayat enam belas</td></tr></table>
+    <h5>2. Angka, tanggal, uang</h5><table><tr><td>25/12</td><td>dua puluh lima Desember</td></tr><tr><td>Rp50.000</td><td>lima puluh ribu rupiah</td></tr><tr><td>pk. 07.00</td><td>pukul tujuh pagi</td></tr></table>
+    <h5>3. Singkatan gerejawi</h5><table><tr><td>Pdt.</td><td>Pendeta</td></tr><tr><td>SM, PA, KKR</td><td>Sekolah Minggu, Pemahaman Alkitab, Kebaktian Kebangunan Rohani</td></tr></table>
+    <h5>4. Pelafalan</h5><table><tr><td>Getsemani</td><td>Get-se-ma-ni</td></tr><tr><td>Bezaleel</td><td>Be-za-le-el</td></tr><tr><td>TUHAN</td><td>Tuhan (bukan dieja T-U-H-A-N)</td></tr></table>
+    <h5>5. Hindari</h5><p style="font-size:12px;color:var(--page-ink2);line-height:1.6">Emoji, tautan, tanda ** dan #, tabel, tanda kurung panjang, kalimat di atas 20 kata.</p>
+    <h5>6. Tag ekspresi suara</h5><table><tr><td>Tuhan adalah gembalaku.</td><td>[hangat] Tuhan adalah gembalaku. [jeda]</td></tr><tr><td>Jangan takut!</td><td>[tegas] Jangan takut. [jeda panjang]</td></tr><tr><td>Mari kita berdoa.</td><td>[pelan] Mari kita berdoa.</td></tr></table><p style="font-size:12px;color:var(--page-ink2);line-height:1.6;margin-top:6px">Satu tag per kalimat cukup. Terlalu banyak tag membuat suara terdengar dibuat-buat.</p>
+    <h5>7. Sebelum terbit</h5><p style="font-size:12px;color:var(--page-ink2);line-height:1.6">Dengarkan pratinjau sampai habis · cek ayat dengan Alkitab · cek transkrip khotbah · nama penulis benar.</p>
+  </div>
+</section>
+
+<!-- mini player + nav -->
+<div class="mini lbl" data-c="C10 Pemutar Mini" id="mini" onclick="openFull()">
+  <div class="sq" id="miniSq"></div><div class="mt"><b id="miniT">—</b><span id="miniA">—</span></div>
+  <button class="ibtn" onclick="event.stopPropagation();togglePlay()" id="miniBtn">▶</button>
+  <button class="x" onclick="event.stopPropagation();closeMini()" title="Tutup pemutar">✕</button>
+  <div class="pb"><i id="miniPb"></i></div>
+</div>
+<nav class="bnav lbl" data-c="C11 Navigasi Bawah">
+  <button class="on" data-n="home" onclick="go('home')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Beranda</button>
+  <button data-n="cari" onclick="go('cari')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>Jelajah</button>
+  <button data-n="pustaka" onclick="go('pustaka')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4v16M10 4v16M15 4l5 16"/></svg>Pustaka</button>
+  <button data-n="studio" onclick="clickWrite()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Tulis</button>
+</nav>
+
+<!-- P3 full player -->
+<div class="full" id="full">
+  <div style="display:flex;justify-content:space-between" class="lbl" data-c="P3 · Pemutar Penuh"><button onclick="closeFull()" style="font-weight:800">⌄ Tutup</button><span style="font-size:12px;color:#A9B8B5" id="fullCat"></span></div>
+  <div class="art lbl" data-c="C12 Sampul" id="fullArt"></div>
+  <h2 id="fullT"></h2><div class="sub" id="fullA"></div>
+  <input type="range" class="scrub lbl" data-c="C13 Penggeser Waktu" id="scrub" min="0" max="100" value="0" oninput="seekPct(this.value)">
+  <div class="times"><span id="tCur">0:00</span><span id="tTot">0:00</span></div>
+  <div class="ctrls lbl" data-c="C14 Kontrol Putar"><button onclick="skip(-15)">−15</button><button onclick="step(-1)" style="font-size:18px">⏮</button><button class="big" onclick="togglePlay()" id="fullBtn">▶</button><button onclick="step(1)" style="font-size:18px">⏭</button><button onclick="skip(15)">+15</button></div>
+  <div class="nextup lbl" data-c="C14a Berikutnya" id="nextUp"></div>
+  <div style="display:flex;justify-content:center;gap:8px;margin-bottom:12px" class="lbl" data-c="C14b Aksi Pemutar"><button class="ghost" onclick="cycleSpeed()" id="spd">1.0x</button><button class="ghost" onclick="dlMp3()">Unduh MP3</button><button class="ghost" onclick="share(S.cur)">Salin tautan</button></div>
+  <div class="lyric lbl" data-c="C15 Teks Ikut Baca" id="lyric"></div>
+</div>
+
+<!-- P7 login sheet -->
+<div class="sheet" id="shLogin" onclick="if(event.target===this)closeSheet()"><div class="box lbl" data-c="P7 · Masuk / Daftar">
+  <h3 id="lgTitle">Masuk untuk menulis</h3><p>Siapa pun bisa membaca tanpa akun. Untuk menulis, kami perlu tahu siapa penulisnya, karena nama dan profilmu tampil di setiap tulisan.</p>
+  <div class="field"><label>Email</label><input value="hana.tanuwijaya@gereja.id"></div>
+  <div class="field" id="lgName" style="display:none"><label>Nama lengkap (tampil sebagai penulis)</label><input value="Hana Tanuwijaya"></div>
+  <div class="field"><label>Kata sandi</label><input type="password" value="12345678"></div>
+  <button class="cta" onclick="doLogin()">Lanjut</button>
+  <p style="text-align:center;margin:12px 0 0"><button class="link" onclick="toggleSignup()" id="lgSwitch">Belum punya akun? Daftar</button></p>
+</div></div>
+
+<!-- seri baru -->
+<div class="sheet" id="shSeri" onclick="if(event.target===this){closeSheet();renderSeri()}"><div class="box lbl" data-c="C35c Seri Baru">
+  <h3>Seri baru</h3><p>Seri mengelompokkan tulisan bertema dan bisa dipakai di kategori mana pun. Filter seri muncul otomatis di halaman kanal.</p>
+  <div class="field"><label>Nama seri</label><input id="srName" placeholder="mis. Pra-Paskah 2027"></div>
+  <div class="field"><label>Deskripsi singkat</label><input id="srDesc" placeholder="40 hari menuju Paskah"></div>
+  <button class="cta" onclick="addSeri()">Buat seri</button>
+</div></div>
+
+<!-- share sheet -->
+<div class="sheet" id="shShare" onclick="if(event.target===this)closeSheet()"><div class="box lbl" data-c="C16 Lembar Bagikan WA">
+  <h3>Bagikan ke WhatsApp</h3><div class="waprev" id="waText"></div>
+  <div class="grid2"><button class="pill" onclick="dlMp3()">Unduh MP3 juga</button><button class="cta" onclick="toast('Membuka WhatsApp…');closeSheet()">Kirim ke WA</button></div>
+</div></div>
+
+<!-- P12 publish sheet -->
+<div class="sheet" id="shPub" onclick="if(event.target===this)closeSheet()"><div class="box lbl" data-c="P12 · Lembar Terbitkan">
+  <h3>Terbitkan tulisan</h3><p>Tulisan tampil di rak kategori itu di Beranda, dengan namamu sebagai penulis.</p>
+  <div class="field"><label>Kategori (dari form)</label><div id="pubSum" style="font-weight:700;font-size:13px"></div></div>
+  
+  <div class="author lbl" data-c="C39 Kartu Penulis" style="margin-bottom:14px"><span class="avatar">HT</span><div><b>Hana Tanuwijaya</b><span>Tampil sebagai penulis</span></div></div>
+  <label class="toggle" style="font-size:12.5px;margin-bottom:14px"><input type="checkbox" id="pubChk" onchange="document.getElementById('pubBtn').disabled=!this.checked"> Saya sudah mendengar pratinjau dan memeriksa ayat.</label>
+  <button class="cta" id="pubBtn" disabled onclick="doPublish()">Terbitkan sekarang</button>
+</div></div>
+</div>
+
+<script>
+var CATS={umum:{n:'Jemaat Umum',c:'c-umum'},parents:{n:'For Parents',c:'c-parents'},bez:{n:'Bezaleel',c:'c-bez'},khotbah:{n:'Khotbah Minggu',c:'c-khotbah'},kes:{n:'Kesaksian',c:'c-kes'},sharing:{n:'Sharing',c:'c-seri'},audio:{n:'Audio Khotbah',c:'c-audio'}};
+var AUTH={'Pdt. Budi Santoso':{i:'BS',r:'Gembala Sidang',b:'Melayani di GKI Kebun Jeruk sejak 2009. Menulis renungan harian setiap Senin dan Kamis.'},'Grace Gunawan':{i:'GG',r:'Guru Sekolah Minggu',b:'Ibu dua anak. Menulis panduan For Parents untuk kelas Kecil dan Tengah.'},'Andreas Wijaya':{i:'AW',r:'Arsitek · Komunitas Bezaleel',b:'Menulis tentang iman, kerja, dan keputusan sehari-hari di kantor.'},'Yohana Nugroho':{i:'YN',r:'Jemaat',b:'Membagikan kesaksian pemulihan keluarga.'},'Hana Tanuwijaya':{i:'HT',r:'Tim Penggembalaan',b:'Editor konten renungan.'}};
+var POSTS=[
+{t:'Gembala yang Tidak Pernah Lelah',ref:'Mzm. 23:1-3',cat:'umum',a:'Pdt. Budi Santoso',d:'Sabtu, 21 Nov 2026',dur:'4:10',ai:false,verse:'TUHAN adalah gembalaku, takkan kekurangan aku. Ia membaringkan aku di padang yang berumput hijau, Ia membimbing aku ke air yang tenang.',body:['Banyak dari kita bangun pagi dengan daftar kekhawatiran. Tagihan, pekerjaan, anak yang sakit. Pemazmur memulai harinya dengan pengakuan yang sederhana: Tuhan adalah gembalaku.','Gembala tidak menunggu domba menjadi kuat. Ia datang ketika domba lelah, lalu membawanya ke tempat yang tenang. Itulah kabar baik bagi kita yang merasa tidak cukup.','Hari ini, sebutkan satu kekhawatiranmu dengan jujur. Lalu serahkan kepada Gembala yang tidak pernah lelah menjagamu.'],pray:'Tuhan Yesus, Engkaulah gembalaku. Tuntun aku hari ini ke air yang tenang. Amin.',tags:['Mazmur','Pengharapan','Kekhawatiran']},
+{t:'Mengajak Anak Berdoa Sebelum Tidur',ref:'Mat. 19:14',cat:'parents',a:'Grace Gunawan',d:'Jumat, 20 Nov 2026',dur:'3:05',age:'Kecil 4–6',verse:'Biarkanlah anak-anak itu, janganlah menghalang-halangi mereka datang kepada-Ku.',body:['Malam ini, duduklah di samping tempat tidur anak. Tanyakan satu hal yang membuatnya senang hari ini.','Ajak ia berterima kasih kepada Tuhan dengan kalimatnya sendiri. Tidak perlu panjang. Tuhan senang mendengar suara anak-anak.','Pertanyaan untuk dibahas: Siapa yang ingin kamu doakan malam ini?'],pray:'Tuhan Yesus, terima kasih untuk hari ini. Jaga kami waktu tidur. Amin.',tags:['Keluarga','Doa','Usia Kecil']},
+{t:'Bekerja Seperti Bezaleel',ref:'Kel. 31:1-5',cat:'bez',a:'Andreas Wijaya',d:'Kamis, 19 Nov 2026',dur:'5:20',verse:'Lihat, telah Kutunjuk Bezaleel... dan telah Kupenuhi dia dengan Roh Allah, dengan keahlian dan pengertian.',body:['Bezaleel adalah tukang, bukan imam. Namun Alkitab menyebut ia dipenuhi Roh Allah untuk pekerjaannya.','Rapat jam delapan, tenggat proyek, dan laporan bulanan bukan hal yang terpisah dari iman. Keahlianmu adalah pemberian.','Minggu ini, kerjakan satu tugas dengan teliti seolah-olah Tuhan sendiri yang memeriksanya.'],pray:'Tuhan, pakai keahlianku untuk kemuliaan-Mu di tempat kerja. Amin.',tags:['Pekerjaan','Keluaran','Panggilan']},
+{t:'Khotbah: Pengharapan di Masa Penantian',ref:'Yes. 40:31',cat:'khotbah',a:'Pdt. Budi Santoso',d:'Minggu, 15 Nov 2026',dur:'38:12',verse:'Orang-orang yang menanti-nantikan TUHAN mendapat kekuatan baru.',body:['Ringkasan khotbah ibadah Minggu pagi. Menanti bukan berarti diam; menanti adalah percaya sambil terus berjalan.','Poin pertama: Tuhan tidak lupa. Poin kedua: kekuatan baru diberikan di tengah perjalanan, bukan sebelumnya.','Transkrip lengkap dibuat otomatis dari rekaman ibadah dan sudah diperiksa tim.'],pray:'Tuhan, ajar kami menanti dengan setia. Amin.',tags:['Yesaya','Advent','Khotbah']},
+{t:'Tuhan Memulihkan Rumah Kami',ref:'Rm. 8:28',cat:'kes',a:'Yohana Nugroho',d:'Rabu, 18 Nov 2026',dur:'6:00',verse:'Allah turut bekerja dalam segala sesuatu untuk mendatangkan kebaikan.',body:['Tiga tahun lalu keluarga kami hampir berpisah. Saya tidak menulis ini karena semuanya sudah sempurna.','Yang berubah adalah kami mulai berdoa bersama setiap malam, walau hanya lima menit.','Jika kamu sedang di masa yang sulit, kamu tidak sendirian.'],pray:'Tuhan, pulihkan setiap rumah yang sedang retak. Amin.',tags:['Kesaksian','Keluarga','Pemulihan']},
+{t:'Saat Lelah Melayani',ref:'Gal. 6:9',cat:'umum',a:'Pdt. Budi Santoso',d:'Jumat, 20 Nov 2026',dur:'3:48',ai:true,verse:'Janganlah kita jemu-jemu berbuat baik.',body:['Pelayanan bisa melelahkan. Jadwal ibadah, latihan, dan rapat datang tanpa henti.','Paulus tidak berkata jangan lelah. Ia berkata jangan jemu, karena pada waktunya kita akan menuai.','Beristirahat juga bagian dari setia.'],pray:'Tuhan, segarkan hati kami yang melayani. Amin.',tags:['Galatia','Pelayanan']},
+{t:'Bicara Soal Takut dengan Anak',ref:'Yes. 41:10',cat:'parents',a:'Grace Gunawan',d:'Senin, 16 Nov 2026',dur:'2:50',age:'Tengah 7–9',verse:'Janganlah takut, sebab Aku menyertai engkau.',body:['Anak usia tujuh sampai sembilan tahun mulai punya ketakutan yang nyata: ujian, gelap, kehilangan teman.','Dengarkan dulu tanpa menasihati. Lalu bacakan ayat ini bersama.','Pertanyaan untuk dibahas: Kapan kamu merasa Tuhan menemanimu?'],pray:'Tuhan, temani kami saat takut. Amin.',tags:['Keluarga','Ketakutan','Usia Tengah']},
+{t:'Integritas di Rapat Anggaran',ref:'Ams. 11:3',cat:'bez',a:'Andreas Wijaya',d:'Senin, 16 Nov 2026',dur:'4:30',verse:'Orang yang jujur dipimpin oleh ketulusannya.',body:['Angka bisa dibulatkan ke arah yang menguntungkan kita. Tidak ada yang tahu.','Ketulusan berarti tetap sama ketika tidak ada yang melihat.','Hari ini, periksa satu laporan dengan jujur sebelum mengirimkannya.'],pray:'Tuhan, jadikan aku tulus dalam pekerjaanku. Amin.',tags:['Amsal','Pekerjaan','Integritas']}
+];
+POSTS.push({t:'Ibadah Minggu — Pengharapan di Masa Penantian',ref:'Yes. 40:31',cat:'audio',a:'Pdt. Budi Santoso',d:'Minggu, 15 Nov 2026',dur:'38:12',audioOnly:true,sum:'Menanti bukan berarti diam. Tuhan tidak lupa, dan kekuatan baru diberikan di tengah perjalanan.',verse:'',body:[],pray:'',tags:['Audio']},{t:'Ibadah Minggu — Garam dan Terang',ref:'Mat. 5:13-16',cat:'audio',a:'Pdt. Budi Santoso',d:'Minggu, 8 Nov 2026',dur:'41:05',audioOnly:true,sum:'',verse:'',body:[],pray:'',tags:['Audio']});
+POSTS.push({t:'Ibadah Minggu — Berbahagialah yang Lemah Lembut',ref:'Mat. 5:5',cat:'audio',a:'Pdt. Maria Lukas',d:'Minggu, 1 Nov 2026',dur:'36:20',audioOnly:true,sum:'Lemah lembut bukan lemah. Ia kekuatan yang dikendalikan oleh kasih.',verse:'',body:[],pray:'',tags:[]});
+POSTS[8].seri='Advent 2026';POSTS[9].seri='Khotbah di Bukit';POSTS[10].seri='Khotbah di Bukit';POSTS[3].seri='Advent 2026';
+AUTH['Pdt. Maria Lukas']={i:'ML',r:'Pendeta Jemaat',b:'Melayani ibadah Minggu sore.'};
+var SERIES=['Advent 2026','Khotbah di Bukit','Doa Keluarga'];
+var CH={umum:{n:'Renungan Harian Jemaat',d:'Renungan singkat untuk saat teduh setiap pagi.',j:'Setiap hari'},parents:{n:'For Parents',d:'Panduan bagi orang tua untuk membahas firman bersama anak, per kelompok usia.',j:'Senin dan Jumat'},bez:{n:'Renungan Bezaleel',d:'Iman, kerja, dan keputusan sehari-hari bagi profesional.',j:'Senin dan Kamis'},khotbah:{n:'Ringkasan Khotbah Minggu',d:'Ringkasan teks dari khotbah ibadah Minggu.',j:'Setiap Minggu'},audio:{n:'Audio Khotbah Ibadah Minggu',d:'Rekaman lengkap khotbah ibadah Minggu. Didengarkan saja, tanpa teks. Beberapa episode dilengkapi ringkasan singkat.',j:'Diperbarui setiap Minggu'},kes:{n:'Kesaksian Jemaat',d:'Cerita karya Tuhan dalam hidup jemaat.',j:'Tidak terjadwal'},sharing:{n:'Sharing',d:'Cerita dan pergumulan sehari-hari dari jemaat.',j:'Tidak terjadwal'}};
+var S={prog:{},kSeri:'all',newIds:[],libF:'all',editIdx:null,mp3ok:false,user:null,cat:'all',cur:null,playing:false,t:0,dur:0,rate:1,timer:null,saved:[0,2],notes:{},editMode:'ketik',gen:0};
+function $(id){return document.getElementById(id)}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},2200)}
+function secs(s){var p=s.split(':');return (+p[0])*60+(+p[1])}
+function fmt(s){s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+('0'+s%60).slice(-2)}
+function go(p){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('on')});$('s-'+p).classList.add('on');$('s-'+p).scrollTop=0;
+ document.querySelectorAll('.bnav button').forEach(function(b){b.classList.toggle('on',b.dataset.n===p||(p!=='home'&&p!=='cari'&&p!=='pustaka'&&b.dataset.n==='studio'&&['studio','editor','panduan','kanalset'].indexOf(p)>=0))});
+ if(p==='pustaka')renderLib();if(p==='studio')renderMy();if(p==='cari')doSearch('');}
+function renderTop(){$('topR').innerHTML='<button class="btn-write lbl" data-c="C1a Tombol Tulis" onclick="clickWrite()">Tulis</button>'+(S.user?'<span class="avatar" title="Hana Tanuwijaya">HT</span>':'<button class="link" onclick="openLogin()">Masuk</button>')}
+function renderChips(){var h='<button class="chip '+(S.cat==='all'?'on':'')+'" onclick="setCat(\'all\')">Semua</button>';for(var k in CATS)h+='<button class="chip '+(S.cat===k?'on':'')+'" onclick="setCat(\''+k+'\')">'+CATS[k].n+'</button>';$('chips').innerHTML=h}
+function setCat(c){S.cat=c;renderChips();renderShelves()}
+function tile(i){var p=POSTS[i];return '<button class="tile" onclick="openPost('+i+')"><div class="cover '+CATS[p.cat].c+'"><span class="cat">'+CATS[p.cat].n.toUpperCase()+'</span><span class="ref">'+p.ref+'</span><span class="dur">'+(p.cat==='khotbah'?'Audio · ':'')+p.dur+'</span></div><div class="d">'+p.d.replace(' 2026','')+'</div><div class="t">'+p.t+'</div><div class="a">'+p.a+(p.age?' · '+p.age:'')+'</div></button>'}
+function renderHero(){var p=POSTS[0];$('hero').innerHTML='<div class="k">RENUNGAN HARI INI · '+p.d.toUpperCase()+'</div><h2>'+p.t+'</h2><div class="v">'+p.ref+' · '+p.dur+' menit didengar</div><div class="by"><span class="avatar" style="width:24px;height:24px;font-size:9px">BS</span>'+p.a+'</div><div class="acts"><button class="play" onclick="playPost(0)">▶ Dengarkan</button><button class="ghost" onclick="openPost(0)">Baca</button><button class="ghost" onclick="share(0)">Salin tautan</button></div>'}
+function renderShelves(){var h='';var order=[['cont','Lanjutkan Mendengar','dari terakhir kali',[3,2]],['umum','Jemaat Umum','renungan harian'],['parents','For Parents','panduan bersama anak per usia'],['bez','Bezaleel','iman di tempat kerja'],['khotbah','Khotbah Minggu','ringkasan + audio ibadah'],['kes','Kesaksian','dari jemaat'],['sharing','Sharing','cerita jemaat'],['audio','Audio Khotbah','rekaman ibadah · dengar saja']];
+ if(S.newIds.length)order.splice(1,0,['new','Baru Terbit untuk Kamu','tulisan terbaru',S.newIds.slice().reverse()]);
+ order.forEach(function(o,n){if(S.cat!=='all'&&o[0]!==S.cat)return;var ids=o[3]||POSTS.map(function(p,i){return p.cat===o[0]?i:-1}).filter(function(i){return i>=0});if(!ids.length)return;
+ h+='<div class="shelf lbl" data-c="C'+(5+Math.min(n,4))+' Rak '+o[1]+'"><div class="shelf-h">'+(CATS[o[0]]?'<button onclick="openKanal(\''+o[0]+'\')" style="text-align:left"><h3>'+o[1]+' ›</h3></button><small>'+o[2]+'</small>':'<h3>'+o[1]+'</h3><small>'+o[2]+'</small>')+'</div><div class="row">'+ids.map(tile).join('')+'</div></div>'});
+ $('shelves').innerHTML=h}
+function openPost(i){if(POSTS[i].audioOnly){playPost(i);return}S.view=i;var p=POSTS[i];var segs=[{c:'verse',h:'<small>'+p.ref+'</small>'+p.verse}].concat(p.body.map(function(b){return{c:'',h:b}}));
+ var h='<div class="rhead lbl" data-c="C17 Kepala Tulisan"><span class="badge">'+CATS[p.cat].n+(p.age?' · '+p.age:'')+'</span> <span class="badge" style="background:var(--page-amber);color:#7A4E00">'+p.d+'</span> '+(p.ai?'<span class="badge ai">Suara AI · Pdt. Budi</span>':'')+'<h1>'+p.t+'</h1><div class="author lbl" data-c="C18 Kartu Penulis" onclick="openAuthor(\''+p.a+'\')"><span class="avatar">'+AUTH[p.a].i+'</span><div><b>'+p.a+'</b><span>'+AUTH[p.a].r+' · '+p.d+'</span></div><button class="follow" onclick="event.stopPropagation();toast(\'Mengikuti '+p.a+'\')">Ikuti</button></div></div>';
+ h+='<div class="actbar lbl" data-c="C19 Bilah Aksi"><button class="pill pri" onclick="playPost('+i+')">▶ Dengarkan '+p.dur+'</button><button class="pill" onclick="share('+i+')">Salin tautan</button><button class="pill" onclick="dlMp3()">Unduh MP3</button><button class="pill" onclick="saveP('+i+',this)">'+(S.saved.indexOf(i)>=0?'✓ Di Pustaka':'Simpan ke Pustaka')+'</button></div>';
+ h+='<div class="lbl" data-c="C19a Teks Ikut Baca (ketuk paragraf = loncat audio)">';segs.forEach(function(s,k){h+='<div class="seg '+s.c+'" data-k="'+k+'" onclick="seekSeg('+i+','+k+')">'+s.h+'</div>'});
+ h+='<div class="sech">DOA PENUTUP</div><div class="seg prayer" data-k="'+segs.length+'" onclick="seekSeg('+i+','+segs.length+')">'+p.pray+'</div></div>';
+ h+='<div class="note lbl" data-c="C19c Satu Hal yang Saya Bawa"><div style="font-size:11.5px;font-weight:800;color:var(--page-mute);margin-bottom:4px">SATU HAL YANG SAYA BAWA HARI INI</div><textarea placeholder="Tulis untuk dirimu sendiri. Tidak dibagikan." oninput="S.notes['+i+']=this.value">'+(S.notes[i]||'')+'</textarea></div>';
+ $('reader').innerHTML=h;go('read');highlight()}
+function segTexts(p){if(p.audioOnly)return[p.sum?'Ringkasan: '+p.sum:'Rekaman audio khotbah. Teks tidak tersedia.'];return [p.ref+'. '+p.verse].concat(p.body).concat([p.pray])}
+function segTimes(i){var p=POSTS[i],tx=segTexts(p),tot=tx.reduce(function(a,b){return a+b.length},0),d=secs(p.dur),acc=0;return tx.map(function(t){var s=acc/tot*d;acc+=t.length;return[s,acc/tot*d]})}
+function playPost(i){if(S.cur!==i){S.cur=i;S.t=0;S.dur=secs(POSTS[i].dur)}stopSpeech();S.playing=true;startTick();speakFrom();openFull()}
+function step(d){playPost((S.cur+d+POSTS.length)%POSTS.length)}
+function togglePlay(){if(S.cur===null){playPost(0);return}S.playing=!S.playing;if(S.playing){startTick();speakFrom()}else{stopTick();stopSpeech()}updPlayer()}
+function startTick(){stopTick();S.timer=setInterval(function(){
+ // Speech gives no precise time; prototype advances a virtual clock scaled so short demo texts move visibly.
+ var p=POSTS[S.cur];var demoScale=p.audioOnly?8:secs(p.dur)/Math.max(20,segTexts(p).join(' ').length/14);S.t+=0.25*S.rate*demoScale;S.prog[S.cur]=S.t;if(S.t>=S.dur){S.t=S.dur;S.prog[S.cur]=S.dur;S.playing=false;stopTick();stopSpeech();updPlayer();closeFull();closeMini();toast('Selesai didengar');return}updPlayer()},250)}
+function closeMini(){stopTick();stopSpeech();S.playing=false;S.cur=null;$('mini').classList.remove('on');if($('s-kanal').classList.contains('on'))renderKanal()}
+function stopTick(){clearInterval(S.timer)}
+function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}}
+function curSeg(){if(S.cur===null)return-1;var tm=segTimes(S.cur);for(var k=0;k<tm.length;k++)if(S.t<tm[k][1])return k;return tm.length-1}
+function speakFrom(){try{if(!('speechSynthesis'in window)||POSTS[S.cur].audioOnly)return;stopSpeech();var p=POSTS[S.cur],k=curSeg(),tx=segTexts(p).slice(k).join(' ... ');var u=new SpeechSynthesisUtterance(normalize(tx));u.lang='id-ID';u.rate=0.95*S.rate;speechSynthesis.speak(u)}catch(e){}}
+function seekSeg(i,k){if(S.cur!==i){S.cur=i;S.dur=secs(POSTS[i].dur)}S.t=segTimes(i)[k][0]+0.01;S.playing=true;startTick();speakFrom();updPlayer()}
+function seekPct(v){S.t=S.dur*v/100;if(S.playing)speakFrom();updPlayer()}
+function skip(s){S.t=Math.min(S.dur,Math.max(0,S.t+s));if(S.playing)speakFrom();updPlayer()}
+function cycleSpeed(){S.rate=S.rate===1?1.25:S.rate===1.25?0.8:1;$('spd').textContent=S.rate.toFixed(S.rate===1?1:2).replace('0.80','0.8')+'x';if(S.playing)speakFrom()}
+function highlight(){var k=curSeg();var r=$('reader');if(S.view===S.cur&&r){r.querySelectorAll('.seg').forEach(function(e){var on=+e.dataset.k===k;if(on&&!e.classList.contains('on')&&S.playing)e.scrollIntoView({behavior:'smooth',block:'center'});e.classList.toggle('on',on)})}
+ $('lyric').querySelectorAll('p').forEach(function(e,j){e.classList.toggle('on',j===k)})}
+function updPlayer(){if(S.cur===null)return;var p=POSTS[S.cur];$('mini').classList.add('on');$('miniSq').className='sq '+CATS[p.cat].c;$('miniT').textContent=p.t;$('miniA').textContent=p.a+' · '+fmt(S.t)+' / '+p.dur;$('miniBtn').textContent=S.playing?'❚❚':'▶';$('fullBtn').textContent=S.playing?'❚❚':'▶';$('miniPb').style.width=(S.t/S.dur*100)+'%';$('scrub').value=S.t/S.dur*100;$('tCur').textContent=fmt(S.t);$('tTot').textContent=p.dur;highlight();if($('s-kanal').classList.contains('on'))renderKanal()}
+function openFull(){if(S.cur===null){S.cur=0;S.dur=secs(POSTS[0].dur)}var p=POSTS[S.cur];$('fullArt').className='art '+CATS[p.cat].c;$('fullArt').textContent=p.ref;$('fullT').textContent=p.t+' · '+p.d;$('fullA').textContent=p.a+(p.ai?' · Suara AI':'');$('fullCat').textContent=CATS[p.cat].n;
+ $('lyric').innerHTML=segTexts(p).map(function(t,k){return'<p onclick="seekSeg('+S.cur+','+k+')">'+t+'</p>'}).join('');var n=POSTS[(S.cur+1)%POSTS.length];$('nextUp').textContent='Berikutnya: '+n.t;$('full').classList.add('on');updPlayer()}
+function closeFull(){$('full').classList.remove('on')}
+function share(i){if(i==null)i=0;var p=POSTS[i];var url='https://diakonline.id/r/'+p.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');try{navigator.clipboard.writeText(url)}catch(e){}toast('Tautan disalin: '+url)}
+function closeSheet(){document.querySelectorAll('.sheet').forEach(function(s){s.classList.remove('on')})}
+function dlMp3(){var p=POSTS[S.cur===null?0:S.cur];toast('Mengunduh Renungan-Harian-2026-11-21-'+p.t.split(' ')[0].toLowerCase()+'.mp3 (simulasi)')}
+function saveP(i,el){if(S.saved.indexOf(i)<0)S.saved.push(i);if(el)el.textContent='✓ Di Pustaka';toast('Disimpan ke Pustaka Saya')}
+function openAuthor(a){var A=AUTH[a];var ids=POSTS.map(function(p,i){return p.a===a?i:-1}).filter(function(i){return i>=0});
+ $('authorBox').innerHTML='<div class="prof-h lbl" data-c="C25 Kepala Profil"><span class="avatar">'+A.i+'</span><h2>'+a+'</h2><p><b>'+A.r+'</b><br>'+A.b+'</p><button class="pill pri" style="margin-top:12px" onclick="toast(\'Mengikuti '+a+'\')">Ikuti</button></div><div class="panel lbl" data-c="C26 Tulisan Penulis"><h4>'+ids.length+' tulisan</h4><div class="list">'+ids.map(listIt).join('')+'</div></div>';go('author')}
+function listIt(i,dl){var p=POSTS[i];return'<div class="it" onclick="openPost('+i+')" style="cursor:pointer"><div class="sq '+CATS[p.cat].c+'"></div><div class="tx"><b>'+p.t+'</b><span>'+CATS[p.cat].n+' · '+p.d+' · '+p.dur+'</span></div>'+(dl?'<button class="pill" style="padding:6px 10px" onclick="event.stopPropagation();dlPost('+i+')">⬇ MP3</button>':'')+'</div>'}
+function dlPost(i){toast('Mengunduh '+POSTS[i].t.split(' ').slice(0,3).join('-')+'.mp3 (simulasi)')}
+function doSearch(q){q=q.toLowerCase();var ids=POSTS.map(function(p,i){return(p.t+p.ref+p.a+p.tags.join(' ')).toLowerCase().indexOf(q)>=0?i:-1}).filter(function(i){return i>=0});$('searchRes').innerHTML=ids.length?ids.map(listIt).join(''):'<div style="font-size:12.5px;color:var(--page-mute)">Tidak ada hasil.</div>'}
+function renderLib(){var F=[['all','Semua'],['draft','Draf'],['pub','Terbit'],['saved','Disimpan']];var rows=[];
+ if(S.user)MY.forEach(function(m,i){rows.push({k:m.k,t:m.t,c:m.cat,meta:(m.k==='pub'?'Terbit':'Draf · '+m.upd)+' · '+fmtDate(m.date),open:m.k==='pub'&&m.postIdx!=null?'openPost('+m.postIdx+')':'editMy('+i+')',edit:'editMy('+i+')',dl:m.audio?'dlMy('+i+')':''})});
+ S.saved.forEach(function(i){var p=POSTS[i];if(p)rows.push({k:'saved',t:p.t,c:p.cat,meta:'Disimpan · '+p.d,open:'openPost('+i+')',dl:'dlPost('+i+')'})});
+ $('libF').innerHTML=F.map(function(x){var n=rows.filter(function(r){return x[0]==='all'||r.k===x[0]}).length;return'<button class="chip '+(S.libF===x[0]?'on':'')+'" onclick="S.libF=\''+x[0]+'\';renderLib()">'+x[1]+' '+n+'</button>'}).join('');
+ var h=rows.filter(function(r){return S.libF==='all'||r.k===S.libF}).map(function(r){return'<div class="lr"><span class="dot '+CATS[r.c].c+'"></span><div class="tx" onclick="'+r.open+'"><b>'+r.t+'</b><span>'+CATS[r.c].n+' · '+r.meta+'</span></div>'+(r.edit?'<button class="ac" onclick="'+r.edit+'">Edit</button>':'')+(r.dl?'<button class="ac" onclick="'+r.dl+'">⬇ MP3</button>':'')+'</div>'}).join('');
+ $('libRows').innerHTML=h||'<div class="lr" style="color:var(--page-mute)">'+(S.user||S.libF==='saved'?'Kosong.':'Masuk untuk melihat draf dan tulisanmu.')+'</div>'}
+// kanal
+function parseD(d){var x=(d||'').split(', ').pop().split(' ');return new Date(+x[2],MON.indexOf(x[1]),+x[0]).getTime()||0}
+function coverStyle(c){return CH[c].img?'background-image:url('+CH[c].img+')':''}
+function coverCls(c){return CH[c].img?'':CATS[c].c}
+function openKanal(c){S.kCat=c;S.kSeri='all';go('kanal');renderKanal()}
+function kEps(){return POSTS.map(function(p,i){return p.cat===S.kCat?i:-1}).filter(function(i){return i>=0}).sort(function(a,b){return parseD(POSTS[b].d)-parseD(POSTS[a].d)})}
+function playInline(i){if(S.cur===i){togglePlay();return}stopSpeech();S.cur=i;S.dur=secs(POSTS[i].dur);S.t=(S.prog[i]&&S.prog[i]<S.dur)?S.prog[i]:0;S.playing=true;startTick();speakFrom();updPlayer()}
+function renderKanal(){var c=S.kCat,C=CH[c],all=kEps();var sr=[];all.forEach(function(i){var x=POSTS[i].seri;if(x&&sr.indexOf(x)<0)sr.push(x)});
+ var eps=all.filter(function(i){return S.kSeri==='all'||POSTS[i].seri===S.kSeri});var au=[];all.forEach(function(i){if(au.indexOf(POSTS[i].a)<0)au.push(POSTS[i].a)});
+ var playingHere=S.playing&&all.indexOf(S.cur)>=0;
+ var h='<div class="khead"><div style="display:flex;justify-content:space-between;font-weight:800;margin-bottom:12px"><button onclick="go(\'home\')">‹ Beranda</button>'+(S.user?'<button onclick="openKanalSet(\''+c+'\')" style="font-size:12px;color:#9FD3C2">Atur kanal</button>':'<span></span>')+'</div>';
+ h+='<div class="kcover lbl '+coverCls(c)+'" data-c="C50 Sampul Kanal" style="'+coverStyle(c)+'">'+(C.img?'':'<small>DIAKONLINE · '+CATS[c].n.toUpperCase()+'</small><b>'+C.n+'</b>')+'</div>';
+ h+='<div class="lbl" data-c="C51 Nama & Penulis"><h2>'+C.n+'</h2><div class="au">'+(au.length===1?au[0]:au.length+' penulis')+'</div></div>';
+ h+='<button class="kplay lbl" data-c="C52 Putar Terbaru" onclick="'+(all.length?(playingHere?'togglePlay()':'playInline('+all[0]+')'):'')+'">'+(playingHere?'❚❚ Jeda':'▶ Putar terbaru')+'</button>';
+ h+='<div class="lbl" data-c="C53 Deskripsi & Kategori"><p class="kdesc">'+C.d+'</p><p class="kmeta">'+CATS[c].n+' · '+C.j+' · '+all.length+' episode</p></div></div>';
+ h+='<div class="shelf-h" style="padding-top:18px"><h3>Episode</h3><small>terbaru dulu</small></div>';
+ if(sr.length)h+='<div class="chips lbl" data-c="C54 Filter Seri (otomatis)"><button class="chip '+(S.kSeri==='all'?'on':'')+'" onclick="S.kSeri=\'all\';renderKanal()">Semua</button>'+sr.map(function(x){return'<button class="chip '+(S.kSeri===x?'on':'')+'" onclick="S.kSeri=\''+x+'\';renderKanal()">'+x+'</button>'}).join('')+'</div>';
+ h+='<div class="lbl" data-c="C55 Daftar Episode">'+eps.map(function(i){var p=POSTS[i],d=secs(p.dur),pr=S.prog[i]||0,done=pr>=d-1,mid=pr>0&&!done;var sum=p.audioOnly?p.sum:(p.body&&p.body[0]);
+  var lab=done?'Selesai didengar':mid?'sisa '+Math.ceil((d-pr)/60)+' mnt':Math.round(d/60)+' mnt';
+  return'<div class="ep"><div class="d">'+p.d.toUpperCase()+(p.seri?'<span class="sbadge">'+p.seri+'</span>':'')+'</div><div class="t" onclick="openPost('+i+')">'+p.t+'</div><div class="s'+(sum?'':' none')+'">'+(sum||'Tanpa ringkasan · audio saja')+'</div><div class="rw"><button class="pb2" onclick="playInline('+i+')">'+(S.cur===i&&S.playing?'❚❚':'▶')+'</button>'+(mid?'<span class="bar"><i style="width:'+Math.round(pr/d*100)+'%"></i></span>':'')+'<span class="l">'+lab+'</span></div></div>'}).join('')+(eps.length?'':'<div class="ep" style="color:var(--page-mute);font-size:12.5px">Belum ada episode.</div>')+'</div>';
+ $('kanalBox').innerHTML=h}
+function openKanalSet(c){var e=$('ksCat');e.innerHTML=Object.keys(CATS).map(function(k){return'<option value="'+k+'">'+CATS[k].n+'</option>'}).join('');e.value=c;S.ksImg=undefined;loadKS();go('kanalset')}
+function loadKS(){var c=$('ksCat').value,C=CH[c];$('ksName').value=C.n;$('ksDesc').value=C.d;$('ksJad').value=C.j;S.ksImg=C.img||null;ksPrev()}
+function ksPrev(){var c=$('ksCat').value,e=$('ksPrev');e.className='kcover '+(S.ksImg?'':CATS[c].c);e.style.backgroundImage=S.ksImg?'url('+S.ksImg+')':'';e.innerHTML=S.ksImg?'':'<b style="font-size:13px">'+$('ksName').value+'</b>'}
+function ksImg(inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var cv=document.createElement('canvas');cv.width=cv.height=400;var m=Math.min(im.width,im.height);cv.getContext('2d').drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,400,400);S.ksImg=cv.toDataURL('image/jpeg',.8);ksPrev();if(m<1400)toast('Gambar '+m+' px · disarankan minimal 1400 px')};im.src=r.result};r.readAsDataURL(f)}
+function ksClear(){S.ksImg=null;$('ksFile').value='';ksPrev()}
+function saveKS(){var c=$('ksCat').value;CH[c]={n:$('ksName').value||CATS[c].n,d:$('ksDesc').value,j:$('ksJad').value,img:S.ksImg||null};persist();toast('Kanal '+CH[c].n+' disimpan')}
+// auth
+var signup=false;
+function clickWrite(){if(S.user)go('studio');else openLogin()}
+function openLogin(){$('shLogin').classList.add('on')}
+function toggleSignup(){signup=!signup;$('lgName').style.display=signup?'block':'none';$('lgTitle').textContent=signup?'Daftar sebagai penulis':'Masuk untuk menulis';$('lgSwitch').textContent=signup?'Sudah punya akun? Masuk':'Belum punya akun? Daftar'}
+function doLogin(){S.user='Hana Tanuwijaya';closeSheet();renderTop();toast('Selamat datang, Hana Tanuwijaya');go('studio')}
+function ensureLogin(){if(!S.user){S.user='Hana Tanuwijaya';renderTop()}}
+function logout(){S.user=null;renderTop()}
+// studio
+var DAYS=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+function fmtDate(iso){var d=new Date(iso+'T00:00:00');if(isNaN(d))return iso;return DAYS[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()}
+var MY=[
+{t:'Gembala yang Tidak Pernah Lelah',ref:'Mzm. 23:1-3',date:'2026-11-21',cat:'umum',verse:POSTS[0].verse,body:POSTS[0].body.join('\n\n'),pray:POSTS[0].pray,k:'pub',audio:true,mode:'ketik',postIdx:0,upd:'21 Nov'},
+{t:'Khotbah: Sukacita Advent',ref:'Luk. 2:10',date:'2026-11-22',cat:'audio',audio:true,verse:'Jangan takut, sebab sesungguhnya aku memberitakan kepadamu kesukaan besar.',body:'',pray:'Tuhan, penuhi kami dengan sukacita Advent. Amin.',k:'draft',mode:'mp3',mp3ok:true,upd:'21 Nov'},
+{t:'Mengenalkan Natal ke Batita',ref:'Luk. 2:7',date:'2026-11-25',cat:'parents',age:'Batita 0–3',verse:'Ia membungkus-Nya dengan lampin dan membaringkan-Nya di dalam palungan.',body:'Tunjukkan gambar palungan kepada anak.',pray:'Tuhan Yesus, terima kasih sudah lahir untuk kami. Amin.',k:'draft',mode:'ketik',upd:'20 Nov'}];
+function myStatus(m){return(m.k==='pub'?(m.rev?'Terbit · ada revisi draf':'Terbit'):('Draf · disimpan '+m.upd))+(m.audio?' · audio tersedia':' · belum ada audio')}
+function myIt(m,i,where){return'<div class="it"><div class="sq '+CATS[m.cat].c+'"></div><div class="tx" style="cursor:pointer" onclick="'+(m.k==='pub'&&m.postIdx!=null?'openPost('+m.postIdx+')':'editMy('+i+')')+'"><b>'+m.t+'</b><span>'+CATS[m.cat].n+(m.mode==='mp3'?' · MP3':'')+' · tayang '+fmtDate(m.date)+'<br>'+myStatus(m)+'</span></div><span class="st '+m.k+'">'+(m.k==='pub'?'Terbit':'Draf')+'</span>'+(m.audio?'<button class="pill" style="padding:6px 10px;margin-left:6px" onclick="dlMy('+i+')">⬇ MP3</button>':'')+'<button class="link" style="margin-left:6px;font-size:12px" onclick="editMy('+i+')">Edit</button></div>'}
+function dlMy(i){var m=MY[i];toast('Mengunduh Renungan-Harian-'+m.date+'-'+m.t.toLowerCase().split(' ').slice(0,2).join('-').replace(/[^a-z-]/g,'')+'.mp3 (simulasi)')}
+function renderMy(){$('myPosts').innerHTML=MY.map(function(m,i){return myIt(m,i)}).join('')}
+function ageToggle(){$('ageF').style.display=$('fCat').value==='parents'?'block':'none'}
+function renderSeri(v){var e=$('fSeri');var cur=v!==undefined?v:e.value;e.innerHTML='<option value="">Tanpa seri</option>'+SERIES.map(function(x){return'<option>'+x+'</option>'}).join('')+'<option value="__new">+ Seri baru…</option>';e.value=SERIES.indexOf(cur)>=0?cur:''}
+function openSeri(){$('srName').value='';$('srDesc').value='';$('shSeri').classList.add('on')}
+function addSeri(){var n=$('srName').value.trim();if(!n){toast('Isi nama seri');return}if(SERIES.indexOf(n)<0)SERIES.push(n);closeSheet();renderSeri(n);toast('Seri "'+n+'" dibuat')}
+function setForm(m){renderSeri(m.seri||'');$('fTitle').value=m.t||'';$('fRef').value=m.ref||'';$('fDate').value=m.date||'2026-11-23';$('fVerse').value=m.verse||'';$('fBody').value=m.body||'';$('fPray').value=m.pray||'';$('fCat').value=m.cat||'umum';if(m.age)$('fAge').value=m.age;ageToggle()}
+function newPost(m){S.editIdx=null;S.mp3ok=false;setForm({cat:m==='mp3'?'audio':'umum',date:'2026-11-23'});openEditor(m);$('edInfo').textContent='Tulisan baru · belum disimpan'}
+function editMy(i){var m=MY[i];S.editIdx=i;S.mp3ok=!!m.mp3ok;openEditor(m.mode);setForm(m);if(m.mode==='mp3'&&m.mp3ok){showTranscript(true);$('fSum').value=m.body||''}S.gen=m.audio&&m.mode!=='mp3'?1:0;setBar(S.gen?2:-1);$('dlBtn').style.opacity=S.gen?1:.4;if(S.gen)$('audNote').textContent='Audio tersedia dari generate sebelumnya. Bisa diunduh di sini atau dari Pustaka Saya.';$('edInfo').textContent=(m.k==='pub'?'Mengedit tulisan terbit · ':'Melanjutkan draf · ')+'terakhir disimpan '+m.upd}
+function collectForm(){var c=$('fCat').value;return{seri:$('fSeri').value,t:$('fTitle').value||'Tanpa judul',ref:$('fRef').value,date:$('fDate').value,cat:c,age:c==='parents'?$('fAge').value:null,verse:$('fVerse').value,body:($('fSum')&&S.editMode==='mp3')?$('fSum').value:$('fBody').value,pray:$('fPray').value,mode:S.editMode,mp3ok:S.mp3ok,upd:'21 Nov 01:20',audio:!!S.gen||S.mp3ok}}
+function saveDraft(){var f=collectForm();if(S.editIdx!=null){var o=MY[S.editIdx];if(o.k==='pub'){o.rev=f;o.upd=f.upd;toast('Revisi disimpan sebagai draf. Versi terbit belum berubah.')}else{Object.assign(o,f);toast('Draf diperbarui di Pustaka Saya')}}else{f.k='draft';MY.unshift(f);S.editIdx=0;toast('Disimpan sebagai draf di Pustaka Saya')}$('edInfo').textContent='Draf · terakhir disimpan '+f.upd}
+function openEditor(m){S.editMode=m;S.gen=0;var mp=m==='mp3';if(mp)$('fCat').value='audio';$('fCat').disabled=mp;ageToggle();['pVoice','pTags','pAudio'].forEach(function(x){$(x).style.display=mp?'none':'block'});$('fBodyF').style.display=mp?'none':'block';$('mp3Hint').style.display=mp?'block':'none';$('audNote').textContent='Belum ada audio. Langkah 1 menyala saat naskah suara dibuat (Lihat naskah suara atau Generate).';setBar(0);document.querySelectorAll('.stud-tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});
+ var u='';if(m==='dok')u='<div class="panel lbl" data-c="C34a Unggah Dokumen"><div class="drop" onclick="fakeDoc()"><b>Tarik file .docx / .pdf ke sini</b>Teks diekstrak lalu diisi ke form di bawah untuk kamu periksa.</div></div>';
+ if(m==='mp3')u='<div class="panel lbl" data-c="C34b Unggah MP3 Khotbah"><div class="drop" onclick="fakeMp3()" id="mp3drop"><b>Tarik rekaman khotbah (.mp3) ke sini</b>Audio dipakai apa adanya. Jemaat hanya mendengarkan.</div><div id="trBox"></div></div>';
+ $('edUpload').innerHTML=u;setBar(-1);$('dlBtn').style.opacity=.4;go('editor')}
+function fakeDoc(){toast('renungan_advent.docx diekstrak · 3 paragraf terisi');}
+function fakeMp3(){$('mp3drop').innerHTML='<b>khotbah_22nov_ibadah1.mp3</b>38:12 · 35 MB · mengunggah…';setTimeout(function(){showTranscript(false);toast('Audio terunggah · bisa disimpan atau diterbitkan')},1000)}
+function showTranscript(edit){S.mp3ok=true;$('mp3drop').innerHTML='<b>khotbah_22nov_ibadah1.mp3 ✓</b>38:12 · 35 MB · siap';$('trBox').innerHTML='<div class="field" style="margin-top:12px"><label>Ringkasan khotbah (opsional)</label><textarea id="fSum" placeholder="Kosongkan bila hanya audio."></textarea></div><button class="pill" onclick="aiSum()">Buat ringkasan dengan AI</button>'}
+function aiSum(){$('fSum').value='Sukacita Advent lahir dari kabar baik, bukan dari keadaan. Tiga poin: sukacita diterima, dibagikan, dan dijaga dalam penantian.';toast('Ringkasan AI dibuat · mohon diperiksa')}
+function setBar(n){$('stBar').querySelectorAll('span').forEach(function(s,i){s.classList.toggle('f',i<=n)})}
+var BOOKS={'Kej.':'Kejadian','Kel.':'Keluaran','Mzm.':'Mazmur','Ams.':'Amsal','Yes.':'Yesaya','Mat.':'Matius','Mrk.':'Markus','Luk.':'Lukas','Yoh.':'Yohanes','Rm.':'Roma','1 Kor.':'Satu Korintus','2 Kor.':'Dua Korintus','Gal.':'Galatia','Ef.':'Efesus','Flp.':'Filipi','Ibr.':'Ibrani','Why.':'Wahyu'};
+function terbilang(n){n=+n;var a=['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh','sebelas'];if(n<12)return a[n];if(n<20)return terbilang(n-10)+' belas';if(n<100)return terbilang(Math.floor(n/10))+' puluh'+(n%10?' '+terbilang(n%10):'');if(n<200)return'seratus'+(n%100?' '+terbilang(n%100):'');return terbilang(Math.floor(n/100))+' ratus'+(n%100?' '+terbilang(n%100):'')}
+function normRef(s,mk){for(var b in BOOKS){var re=new RegExp(b.replace('.','\\.')+'\\s*(\\d+):(\\d+)(?:-(\\d+))?','g');s=s.replace(re,function(_,c,v1,v2){var o=BOOKS[b]+' pasal '+terbilang(c)+' ayat '+terbilang(v1)+(v2?' sampai '+terbilang(v2):'');return mk?'<mark>'+o+'</mark>':o})}return s}
+function normalize(s,mk){s=s.replace(/\[([^\]]+)\]/g,function(_,t){return mk?'<span class="tt">['+t+']</span>':''});s=normRef(s,mk);s=s.replace(/TUHAN/g,mk?'<mark>Tuhan</mark>':'Tuhan').replace(/Pdt\./g,mk?'<mark>Pendeta</mark>':'Pendeta').replace(/[*#_]/g,'');return s}
+function toggleScript(){var b=$('scriptBox');if(!S.gen){setBar(0);$('audNote').textContent='Langkah 1 selesai: naskah dinormalisasi. Lanjut Generate audio.'}b.style.display=b.style.display==='none'?'block':'none';
+ $('scriptOut').innerHTML='Renungan harian hari ini... '+$('fTitle').value+'...\nBacaan Alkitab diambil dari '+normalize($('fRef').value,true)+'...\n'+normalize($('fVerse').value,true)+'...\n\n'+normalize($('fBody').value,true)+'...\n\nMari kita berdoa... '+$('fPray').value}
+function previewOne(){toast('Memutar: "'+$('fTitle').value+'" dengan '+$('fVoice').value);try{stopSpeech();var u=new SpeechSynthesisUtterance($('fTitle').value+'. Bacaan dari '+normalize($('fRef').value));u.lang='id-ID';speechSynthesis.speak(u)}catch(e){}}
+function insertTag(t){var e=$('fBody'),p=e.selectionStart||0;e.value=e.value.slice(0,p)+t+' '+e.value.slice(p);e.focus();e.selectionStart=e.selectionEnd=p+t.length+1;markStale()}
+function autoTags(){var e=$('fBody'),ps=e.value.split(/\n\s*\n/);if(!ps[0]||ps[0].indexOf('[')===0){toast('Tag sudah ada');return}ps[0]='[hangat] '+ps[0].replace(/\.\s/,'. [jeda] ');if(ps.length>1)ps[ps.length-1]='[pelan] '+ps[ps.length-1];e.value=ps.join('\n\n');markStale();toast('3 tag diusulkan · periksa lalu dengarkan pratinjau')}
+function markStale(){if(S.gen){S.gen=0;setBar(-1);$('dlBtn').style.opacity=.4;$('audNote').textContent='Teks berubah setelah audio dibuat. Generate ulang supaya audio sesuai.'}}
+function generate(){setBar(0);$('audNote').textContent='Langkah 1: naskah dinormalisasi (ayat, angka, singkatan, tag ekspresi)…';setTimeout(function(){setBar(1);$('audNote').textContent='Langkah 2: membuat audio dengan '+$('fVoice').value+'…'},800);setTimeout(function(){setBar(2);S.gen=1;$('dlBtn').style.opacity=1;if(S.editIdx==null)saveDraft();MY[S.editIdx].audio=true;$('audNote').textContent='Langkah 3: audio siap (4:10). Tersimpan bersama tulisan dan bisa diunduh dari Pustaka Saya, walau masih draf.'},2000)}
+function previewPost(){openPost(0);toast('Pratinjau: begini tampilannya bagi jemaat')}
+function openPublish(){if(S.editMode==='mp3'&&!S.mp3ok){toast('Unggah MP3 khotbah dulu');return}var c=$('fCat').value;$('pubSum').textContent=CATS[c].n+(c==='parents'?' · '+$('fAge').value:'')+($('fSeri').value?' · Seri '+$('fSeri').value:'')+' · tayang '+fmtDate($('fDate').value);$('pubChk').checked=false;$('pubBtn').disabled=true;$('shPub').classList.add('on')}
+function doPublish(){closeSheet();var f=collectForm();var tg=[];if(f.mode==='mp3'&&!$('fTitle').value)f.t='Audio Khotbah · '+fmtDate(f.date);
+ var post={seri:f.seri,t:f.t,ref:f.ref,cat:f.cat,age:f.age,a:'Hana Tanuwijaya',d:fmtDate(f.date),dur:f.mode==='mp3'?'38:12':'4:10',verse:f.verse,body:f.body.split(/\n\s*\n/).filter(Boolean),pray:f.pray,tags:tg.length?tg:[CATS[f.cat].n]};
+ post.audioOnly=f.mode==='mp3';post.sum=post.audioOnly?f.body:'';if(post.audioOnly)post.body=[];else if(!post.body.length)post.body=['(Isi belum ditulis)'];
+ var m=S.editIdx!=null?MY[S.editIdx]:null;
+ if(m&&m.postIdx!=null){POSTS[m.postIdx]=post;Object.assign(m,f);m.k='pub';m.rev=null}
+ else{POSTS.push(post);var idx=POSTS.length-1;S.newIds.push(idx);if(m){Object.assign(m,f);m.k='pub';m.postIdx=idx}else{f.k='pub';f.postIdx=idx;MY.unshift(f);S.editIdx=0}}
+ renderShelves();toast('Terbit di rak '+CATS[f.cat].n+' dan Baru Terbit · tersimpan di Pustaka');go('home')}
+var KEY='diakon_renungan_v5';
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({POSTS:POSTS,MY:MY,saved:S.saved,notes:S.notes,newIds:S.newIds,user:S.user,prog:S.prog,series:SERIES,ch:CH}))}catch(e){}}
+(function(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;POSTS.length=0;d.POSTS.forEach(function(x){POSTS.push(x)});MY.length=0;d.MY.forEach(function(x){MY.push(x)});S.saved=d.saved||[];S.notes=d.notes||{};S.newIds=d.newIds||[];S.user=d.user||null;S.prog=d.prog||{};if(d.series)SERIES=d.series;if(d.ch)CH=d.ch;setTimeout(function(){toast('Draf & pustaka dipulihkan dari penyimpanan perangkat')},300)}catch(e){}})();
+function resetDemo(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
+setInterval(persist,2000);window.addEventListener('beforeunload',persist);
+renderSeri('');renderTop();renderChips();renderHero();renderShelves();
+// ---- deep link / embed (untuk workflow.html) ----
+(function(){var q=new URLSearchParams(location.search),sc=q.get('s');if(q.get('embed')==='1'){document.body.classList.add('embed');window.persist=function(){};if(q.get('lbl')!=='1')document.body.classList.remove('showlbl')}
+ if(!sc)return;var L=function(){ensureLogin()};
+ var M={home:function(){go('home')},read:function(){openPost(0)},full:function(){S.cur=0;S.dur=secs(POSTS[0].dur);S.t=95;openFull()},cari:function(){go('cari')},pustaka:function(){L();go('pustaka')},author:function(){openAuthor('Pdt. Budi Santoso')},
+ login:function(){logout();openLogin()},studio:function(){L();go('studio')},ketik:function(){L();newPost('ketik');setForm(MY[2]);generate()},dok:function(){L();newPost('dok')},mp3:function(){L();newPost('mp3');fakeMp3()},
+ publish:function(){L();editMy(2);openPublish()},panduan:function(){L();go('panduan')},kanal:function(){openKanal('audio')},kanalset:function(){L();openKanalSet('audio')},seri:function(){L();newPost('ketik');openSeri()},mini:function(){go('home');S.cur=0;S.dur=secs(POSTS[0].dur);S.t=60;updPlayer()}};
+ try{(M[sc]||M.home)()}catch(e){console.error(e)}})();
+
+$('edForm').addEventListener('input',function(e){if(e.target.id!=='fSum')markStale()});
+</script>
+</body></html>

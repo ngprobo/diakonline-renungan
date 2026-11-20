@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Preview — Kanal Audio Khotbah</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@600&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page-bg:#F6F4EF;--page-card:#fff;--page-ink:#1E2A2B;--page-ink2:#5B6667;--page-mute:#98A1A2;--page-line:#E4E0D7;--page-accent:#1F6F5C;--page-accent-soft:#E3F0EB;--page-dark:#14201F;--page-wine:#5A2A2A;--page-sans:'Manrope',-apple-system,'Segoe UI',sans-serif;--page-serif:'Lora',Georgia,serif}
+*{box-sizing:border-box;margin:0;padding:0}button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+body{background:#DCD8CF;font-family:var(--page-sans);color:var(--page-ink);display:flex;gap:24px;justify-content:center;padding:20px;flex-wrap:wrap}
+.side{width:280px;font-size:13px;color:var(--page-ink2);line-height:1.5}.side h1{font-size:19px;color:var(--page-ink);margin-bottom:6px}.side li{margin:0 0 6px 16px}
+.phone{width:390px;height:820px;border:10px solid var(--page-dark);border-radius:40px;overflow:hidden;background:var(--page-bg);position:relative}
+.scr{position:absolute;inset:0;overflow-y:auto;padding-bottom:140px}
+.lbl{position:relative;outline:1.5px dashed rgba(31,111,92,.5);outline-offset:-1px}.lbl::before{content:attr(data-c);position:absolute;top:0;left:0;z-index:5;background:var(--page-accent);color:#fff;font:700 9px var(--page-sans);padding:3px 5px;border-radius:0 0 6px 0}
+body.nolbl .lbl{outline:none}body.nolbl .lbl::before{display:none}
+.head{background:var(--page-dark);color:#fff;padding:18px 22px 22px;text-align:center}
+.nav{display:flex;justify-content:space-between;font-weight:800;margin-bottom:14px}
+.cover{width:190px;height:190px;margin:0 auto;border-radius:14px;background:var(--page-wine);display:flex;flex-direction:column;justify-content:flex-end;padding:16px;text-align:left}
+.cover small{font-size:10px;font-weight:800;opacity:.75}.cover b{font-family:var(--page-serif);font-size:22px;line-height:1.15}
+.head h2{font-size:18px;margin-top:16px}.head .au{font-size:12.5px;color:#A9B8B5;margin-top:3px}
+.bigplay{margin:16px auto 0;display:block;width:220px;background:#fff;color:var(--page-dark);font-weight:800;padding:11px;border-radius:12px}
+.desc{font-size:12.5px;color:#C9D6D3;margin-top:14px;line-height:1.5;text-align:left}.meta{font-size:11.5px;color:#8FA19D;margin-top:8px;text-align:left}
+.sec{display:flex;justify-content:space-between;align-items:baseline;padding:18px 20px 6px}.sec h3{font-size:17px}.sec button{color:var(--page-accent);font-weight:700;font-size:12.5px}
+.chips{display:flex;gap:6px;padding:0 20px 8px;overflow-x:auto}.chip{white-space:nowrap;font-size:11.5px;font-weight:700;padding:6px 11px;border-radius:14px;border:1px solid var(--page-line);background:var(--page-card)}.chip.on{background:var(--page-accent);color:#fff;border-color:var(--page-accent)}
+.ep{padding:14px 20px;border-bottom:1px solid var(--page-line);background:var(--page-card)}
+.ep .d{font-size:10.5px;font-weight:800;color:var(--page-mute)}.ep .t{font-weight:800;font-size:14px;margin:3px 0}.ep .s{font-size:12px;color:var(--page-ink2);line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ep .s.none{font-style:italic;color:var(--page-mute)}
+.row{display:flex;align-items:center;gap:10px;margin-top:10px}.pb{width:30px;height:30px;border-radius:50%;background:var(--page-accent-soft);color:var(--page-accent);font-weight:900;font-size:11px}
+.bar{width:90px;height:3px;background:var(--page-line);border-radius:2px}.bar i{display:block;height:100%;background:var(--page-accent);border-radius:2px}
+.row .l{font-size:12px;font-weight:700;color:var(--page-accent)}.row .more{margin-left:auto;color:var(--page-mute);font-weight:800}
+.seri{font-size:10px;font-weight:800;color:var(--page-wine);background:#F3E6E6;padding:2px 7px;border-radius:8px;margin-left:6px}
+.mini{position:absolute;left:10px;right:10px;bottom:72px;background:var(--page-dark);color:#fff;border-radius:14px;padding:9px 12px;display:flex;align-items:center;gap:10px}.mini .q{width:36px;height:36px;border-radius:8px;background:var(--page-wine)}.mini b{flex:1;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bnav{position:absolute;bottom:0;left:0;right:0;height:64px;background:var(--page-card);border-top:1px solid var(--page-line);display:flex}.bnav span{flex:1;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--page-mute)}.bnav .on{color:var(--page-accent)}
+</style></head><body>
+<div class="side"><h1>Preview: Kanal Audio Khotbah (P14)</h1>
+<p>Halaman ini dibuka dari judul rak "Audio Khotbah" di Beranda. Strukturnya mengikuti contoh Trinity/Apple Podcasts. Belum digabung ke prototipe utama.</p>
+<p style="margin:10px 0 4px"><b>Komponen</b></p><ul>
+<li><b>C50</b> Sampul Kanal</li><li><b>C51</b> Nama kanal &amp; penulis</li><li><b>C52</b> Tombol Putar Terbaru / Jeda</li><li><b>C53</b> Deskripsi &amp; kategori · jadwal</li><li><b>C54</b> Filter Seri</li><li><b>C55</b> Daftar Episode: tanggal, judul, ringkasan (opsional), durasi / sisa waktu</li><li><b>C10</b> Pemutar Mini (sama dengan prototipe)</li></ul>
+<p style="margin-top:10px"><label><input type="checkbox" checked onchange="document.body.classList.toggle('nolbl',!this.checked)"> Tampilkan label</label></p></div>
+<div class="phone"><div class="scr">
+<div class="head">
+ <div class="nav"><span>‹</span><span>⋯</span></div>
+ <div class="cover lbl" data-c="C50 Sampul Kanal"><small>DIAKONLINE · AUDIO</small><b>Audio Khotbah Ibadah Minggu</b></div>
+ <div class="lbl" data-c="C51 Nama & Penulis"><h2>Audio Khotbah Ibadah Minggu</h2><div class="au">Tim Penggembalaan · 4 penulis</div></div>
+ <button class="bigplay lbl" data-c="C52 Putar Terbaru" id="big" onclick="tog(0)">▶ Putar terbaru</button>
+ <div class="lbl" data-c="C53 Deskripsi & Kategori"><p class="desc">Rekaman lengkap khotbah ibadah Minggu. Didengarkan saja, tanpa teks. Beberapa episode dilengkapi ringkasan singkat.</p><p class="meta">Audio Khotbah · Diperbarui setiap Minggu · 3 episode</p></div>
+</div>
+<div class="sec"><h3>Episode</h3><button>Lihat semua</button></div>
+<div class="chips lbl" data-c="C54 Filter Seri"><button class="chip on">Semua</button><button class="chip">Advent 2026</button><button class="chip">Khotbah di Bukit</button></div>
+<div class="lbl" data-c="C55 Daftar Episode" id="eps"></div>
+</div>
+<div class="mini lbl" data-c="C10 Pemutar Mini"><span class="q"></span><b id="mt">Pilih episode</b><button style="font-weight:900" onclick="tog(cur<0?0:cur)" id="mb">▶</button></div>
+<div class="bnav"><span class="on">Beranda</span><span>Jelajah</span><span>Pustaka</span><span>Tulis</span></div>
+</div>
+<script>
+var E=[{d:'MINGGU, 15 NOV 2026',t:'Pengharapan di Masa Penantian',s:'Menanti bukan berarti diam. Tuhan tidak lupa, dan kekuatan baru diberikan di tengah perjalanan.',dur:38,left:12,seri:'Advent 2026'},{d:'MINGGU, 8 NOV 2026',t:'Garam dan Terang',s:'',dur:41,left:41,seri:'Khotbah di Bukit'},{d:'MINGGU, 1 NOV 2026',t:'Berbahagialah yang Lemah Lembut',s:'Lemah lembut bukan lemah. Ia kuat yang dikendalikan oleh kasih.',dur:36,left:0,seri:'Khotbah di Bukit'}];
+var cur=-1,on=false;
+function render(){document.getElementById('eps').innerHTML=E.map(function(e,i){var p=e.left===0?100:Math.round((1-e.left/e.dur)*100);var lab=e.left===0?'Selesai didengar':(e.left<e.dur?'sisa '+e.left+' mnt':e.dur+' mnt');
+ return'<div class="ep"><div class="d">'+e.d+'<span class="seri">'+e.seri+'</span></div><div class="t">'+e.t+'</div><div class="s'+(e.s?'':' none')+'">'+(e.s||'Tanpa ringkasan · audio saja')+'</div><div class="row"><button class="pb" onclick="tog('+i+')">'+(cur===i&&on?'❚❚':'▶')+'</button>'+(p>0&&p<100?'<span class="bar"><i style="width:'+p+'%"></i></span>':'')+'<span class="l">'+lab+'</span><span class="more">⋯</span></div></div>'}).join('');
+ document.getElementById('big').textContent=on?'❚❚ Jeda':'▶ Putar terbaru';document.getElementById('mb').textContent=on?'❚❚':'▶';if(cur>=0)document.getElementById('mt').textContent=E[cur].t}
+function tog(i){if(cur===i)on=!on;else{cur=i;on=true}render()}
+render();
+</script></body></html>
