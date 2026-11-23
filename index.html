@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Prototipe DiakonLine Renungan: renungan harian yang bisa dibaca dan didengarkan.">
-<meta property="og:title" content="DiakonLine Renungan — Prototipe v5">
+<meta property="og:title" content="DiakonLine Renungan — Prototipe">
 <meta property="og:description" content="Coba prototipe: beranda kategori, pembaca ikut baca, pemutar audio, dan studio penulis.">
-<title>DiakonLine Renungan — Prototipe v5</title>
+<title>DiakonLine Renungan — Prototipe v5.2</title>
 <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--page-bg:#F6F4EF;--page-card:#FFFFFF;--page-ink:#1E2A2B;--page-ink2:#5B6667;--page-mute:#98A1A2;--page-line:#E4E0D7;--page-accent:#1F6F5C;--page-accent-soft:#E3F0EB;--page-amber:#F4E3C1;--page-red:#C0392B;--page-red-soft:#FDECEC;--page-dark:#14201F;
@@ -183,7 +183,7 @@ body.embed{padding:0;background:transparent;display:block;min-height:0}body.embe
 
 <div class="side">
   <h1>DiakonLine Renungan</h1>
-  <p>Prototipe v5. Satu web untuk jemaat dan tim gembala. Membaca bebas; menulis perlu masuk.</p>
+  <p>Prototipe v5.2. Satu web untuk jemaat dan tim gembala. Membaca bebas; menulis perlu masuk.</p>
   <div class="sidebox"><label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('showlbl',this.checked)"> Tampilkan nama halaman &amp; komponen</label></div>
   <div class="sidebox navlist"><h3>SISI JEMAAT</h3>
     <button onclick="go('home')"><code>P1</code>Beranda</button>
@@ -372,6 +372,7 @@ Hari ini, sebutkan satu kekhawatiranmu, lalu serahkan kepada Gembala yang tidak 
   <div class="ctrls lbl" data-c="C14 Kontrol Putar"><button onclick="skip(-15)">−15</button><button onclick="step(-1)" style="font-size:18px">⏮</button><button class="big" onclick="togglePlay()" id="fullBtn">▶</button><button onclick="step(1)" style="font-size:18px">⏭</button><button onclick="skip(15)">+15</button></div>
   <div class="nextup lbl" data-c="C14a Berikutnya" id="nextUp"></div>
   <div style="display:flex;justify-content:center;gap:8px;margin-bottom:12px" class="lbl" data-c="C14b Aksi Pemutar"><button class="ghost" onclick="cycleSpeed()" id="spd">1.0x</button><button class="ghost" onclick="dlMp3()">Unduh MP3</button><button class="ghost" onclick="share(S.cur)">Salin tautan</button></div>
+  <div class="lbl" data-c="C14c Pilih Suara Browser" style="display:flex;gap:6px;align-items:center;margin:0 0 10px;font-size:11.5px;color:#A9B8B5">Suara: <select id="voicePick" onchange="S.voiceName=this.value;if(S.playing)speakFrom()" style="flex:1;min-width:0;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:5px;font-size:11.5px"></select></div>
   <div class="lyric lbl" data-c="C15 Teks Ikut Baca" id="lyric"></div>
 </div>
 
@@ -429,6 +430,8 @@ POSTS[8].seri='Advent 2026';POSTS[9].seri='Khotbah di Bukit';POSTS[10].seri='Kho
 AUTH['Pdt. Maria Lukas']={i:'ML',r:'Pendeta Jemaat',b:'Melayani ibadah Minggu sore.'};
 var SERIES=['Advent 2026','Khotbah di Bukit','Doa Keluarga'];
 var CH={umum:{n:'Renungan Harian Jemaat',d:'Renungan singkat untuk saat teduh setiap pagi.',j:'Setiap hari'},parents:{n:'For Parents',d:'Panduan bagi orang tua untuk membahas firman bersama anak, per kelompok usia.',j:'Senin dan Jumat'},bez:{n:'Renungan Bezaleel',d:'Iman, kerja, dan keputusan sehari-hari bagi profesional.',j:'Senin dan Kamis'},khotbah:{n:'Ringkasan Khotbah Minggu',d:'Ringkasan teks dari khotbah ibadah Minggu.',j:'Setiap Minggu'},audio:{n:'Audio Khotbah Ibadah Minggu',d:'Rekaman lengkap khotbah ibadah Minggu. Didengarkan saja, tanpa teks. Beberapa episode dilengkapi ringkasan singkat.',j:'Diperbarui setiap Minggu'},kes:{n:'Kesaksian Jemaat',d:'Cerita karya Tuhan dalam hidup jemaat.',j:'Tidak terjadwal'},sharing:{n:'Sharing',d:'Cerita dan pergumulan sehari-hari dari jemaat.',j:'Tidak terjadwal'}};
+var _old0=POSTS[0];POSTS[0]={"t": "Bejana Kosong yang Tidak Terlalu Sedikit", "ref": "2 Raj. 4:1-7", "cat": "umum", "credit": "Terinspirasi dari khotbah Pdt. Hizkia Purwoko, GPdI Polonia: Ketika Modal Kita Jauh dari Cukup", "a": "Probo Nogoya", "d": "Selasa, 24 Nov 2026", "dur": "4:05", "ai": false, "verse": "Pergilah, mintalah bejana-bejana dari luar, dari pada segala tetanggamu, bejana-bejana kosong, tetapi jangan terlalu sedikit. (2 Raj. 4:3)", "body": ["Pernahkah kamu melihat tugas di depanmu, lalu melihat apa yang kamu punya, dan merasa jaraknya terlalu jauh? Ilmu belum cukup, pengalaman belum cukup, tabungan apalagi.", "Janda dalam kisah ini ada di titik itu. Suaminya sudah meninggal, utangnya menumpuk, dan anak-anaknya terancam dijadikan budak. Ketika Elisa bertanya apa yang ia punya, jawabannya hampir seperti permintaan maaf: hanya sebuah buli-buli berisi minyak.", "Menariknya, Tuhan tidak memulai dari apa yang kurang. Ia memulai dari yang sedikit itu. Lalu Elisa memberi perintah yang terdengar aneh: kumpulkan bejana kosong dari tetangga, dan jangan terlalu sedikit. Minyak itu terus mengalir sampai bejana terakhir penuh.", "Pertama, ketaatan sering terasa tidak masuk akal sebelum mujizat terjadi. Janda itu harus mengetuk pintu tetangga, menutup pintu rumahnya, dan mulai menuang. Iman yang hidup selalu bergerak, bukan hanya menunggu.", "Kedua, kapasitas kita ikut menentukan seberapa banyak yang kita tampung. Kadang Tuhan sedang membentuk kita lewat proses yang panjang, supaya bejana kita siap menerima lebih banyak dari yang kita bayangkan.", "Hari ini, jangan hitung dulu apa yang kurang. Bawa yang sedikit itu kepada Tuhan, lakukan satu langkah ketaatan, dan siapkan bejana yang tidak terlalu sedikit. Untuk direnungkan: apa buli-buli minyak kecil di tanganmu hari ini?"], "pray": "Tuhan, Engkau tahu apa yang kurang dalam hidupku. Terima kasih karena Engkau mau memakai yang sedikit di tanganku. Beri aku keberanian untuk taat, dan perluas hatiku untuk menampung berkat-Mu. Dalam nama Tuhan Yesus aku berdoa. Amin.", "tags": ["2 Raja-raja", "Iman", "Ketaatan"]};_old0.d='Sabtu, 21 Nov 2026';POSTS.push(_old0);
+AUTH['Probo Nogoya']={i:'PN',r:'Penulis · Tim Renungan',b:'Menulis renungan tentang iman, kerja, dan ketaatan sehari-hari.'};
 var S={prog:{},kSeri:'all',newIds:[],libF:'all',editIdx:null,mp3ok:false,user:null,cat:'all',cur:null,playing:false,t:0,dur:0,rate:1,timer:null,saved:[0,2],notes:{},editMode:'ketik',gen:0};
 function $(id){return document.getElementById(id)}
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(function(){t.style.display='none'},2200)}
@@ -441,7 +444,7 @@ function renderTop(){$('topR').innerHTML='<button class="btn-write lbl" data-c="
 function renderChips(){var h='<button class="chip '+(S.cat==='all'?'on':'')+'" onclick="setCat(\'all\')">Semua</button>';for(var k in CATS)h+='<button class="chip '+(S.cat===k?'on':'')+'" onclick="setCat(\''+k+'\')">'+CATS[k].n+'</button>';$('chips').innerHTML=h}
 function setCat(c){S.cat=c;renderChips();renderShelves()}
 function tile(i){var p=POSTS[i];return '<button class="tile" onclick="openPost('+i+')"><div class="cover '+CATS[p.cat].c+'"><span class="cat">'+CATS[p.cat].n.toUpperCase()+'</span><span class="ref">'+p.ref+'</span><span class="dur">'+(p.cat==='khotbah'?'Audio · ':'')+p.dur+'</span></div><div class="d">'+p.d.replace(' 2026','')+'</div><div class="t">'+p.t+'</div><div class="a">'+p.a+(p.age?' · '+p.age:'')+'</div></button>'}
-function renderHero(){var p=POSTS[0];$('hero').innerHTML='<div class="k">RENUNGAN HARI INI · '+p.d.toUpperCase()+'</div><h2>'+p.t+'</h2><div class="v">'+p.ref+' · '+p.dur+' menit didengar</div><div class="by"><span class="avatar" style="width:24px;height:24px;font-size:9px">BS</span>'+p.a+'</div><div class="acts"><button class="play" onclick="playPost(0)">▶ Dengarkan</button><button class="ghost" onclick="openPost(0)">Baca</button><button class="ghost" onclick="share(0)">Salin tautan</button></div>'}
+function renderHero(){var p=POSTS[0];$('hero').innerHTML='<div class="k">RENUNGAN HARI INI · '+p.d.toUpperCase()+'</div><h2>'+p.t+'</h2><div class="v">'+p.ref+' · '+p.dur+' menit didengar</div><div class="by"><span class="avatar" style="width:24px;height:24px;font-size:9px">'+AUTH[p.a].i+'</span>'+p.a+'</div><div class="acts"><button class="play" onclick="playPost(0)">▶ Dengarkan</button><button class="ghost" onclick="openPost(0)">Baca</button><button class="ghost" onclick="share(0)">Salin tautan</button></div>'}
 function renderShelves(){var h='';var order=[['cont','Lanjutkan Mendengar','dari terakhir kali',[3,2]],['umum','Jemaat Umum','renungan harian'],['parents','For Parents','panduan bersama anak per usia'],['bez','Bezaleel','iman di tempat kerja'],['khotbah','Khotbah Minggu','ringkasan + audio ibadah'],['kes','Kesaksian','dari jemaat'],['sharing','Sharing','cerita jemaat'],['audio','Audio Khotbah','rekaman ibadah · dengar saja']];
  if(S.newIds.length)order.splice(1,0,['new','Baru Terbit untuk Kamu','tulisan terbaru',S.newIds.slice().reverse()]);
  order.forEach(function(o,n){if(S.cat!=='all'&&o[0]!==S.cat)return;var ids=o[3]||POSTS.map(function(p,i){return p.cat===o[0]?i:-1}).filter(function(i){return i>=0});if(!ids.length)return;
@@ -452,6 +455,7 @@ function openPost(i){if(POSTS[i].audioOnly){playPost(i);return}S.view=i;var p=PO
  h+='<div class="actbar lbl" data-c="C19 Bilah Aksi"><button class="pill pri" onclick="playPost('+i+')">▶ Dengarkan '+p.dur+'</button><button class="pill" onclick="share('+i+')">Salin tautan</button><button class="pill" onclick="dlMp3()">Unduh MP3</button><button class="pill" onclick="saveP('+i+',this)">'+(S.saved.indexOf(i)>=0?'✓ Di Pustaka':'Simpan ke Pustaka')+'</button></div>';
  h+='<div class="lbl" data-c="C19a Teks Ikut Baca (ketuk paragraf = loncat audio)">';segs.forEach(function(s,k){h+='<div class="seg '+s.c+'" data-k="'+k+'" onclick="seekSeg('+i+','+k+')">'+s.h+'</div>'});
  h+='<div class="sech">DOA PENUTUP</div><div class="seg prayer" data-k="'+segs.length+'" onclick="seekSeg('+i+','+segs.length+')">'+p.pray+'</div></div>';
+ if(p.credit)h+='<div class="lbl" data-c="C19d Kredit Sumber" style="margin:14px 22px 0;padding:10px 12px;border-left:3px solid var(--page-accent);background:var(--page-card);border-radius:8px;font-size:12px;color:var(--page-ink2);line-height:1.5"><b style="color:var(--page-ink)">Kredit</b><br>'+p.credit+'</div>';
  h+='<div class="note lbl" data-c="C19c Satu Hal yang Saya Bawa"><div style="font-size:11.5px;font-weight:800;color:var(--page-mute);margin-bottom:4px">SATU HAL YANG SAYA BAWA HARI INI</div><textarea placeholder="Tulis untuk dirimu sendiri. Tidak dibagikan." oninput="S.notes['+i+']=this.value">'+(S.notes[i]||'')+'</textarea></div>';
  $('reader').innerHTML=h;go('read');highlight()}
 function segTexts(p){if(p.audioOnly)return[p.sum?'Ringkasan: '+p.sum:'Rekaman audio khotbah. Teks tidak tersedia.'];return [p.ref+'. '+p.verse].concat(p.body).concat([p.pray])}
@@ -466,7 +470,13 @@ function closeMini(){stopTick();stopSpeech();S.playing=false;S.cur=null;$('mini'
 function stopTick(){clearInterval(S.timer)}
 function stopSpeech(){try{speechSynthesis.cancel()}catch(e){}}
 function curSeg(){if(S.cur===null)return-1;var tm=segTimes(S.cur);for(var k=0;k<tm.length;k++)if(S.t<tm[k][1])return k;return tm.length-1}
-function speakFrom(){try{if(!('speechSynthesis'in window)||POSTS[S.cur].audioOnly)return;stopSpeech();var p=POSTS[S.cur],k=curSeg(),tx=segTexts(p).slice(k).join(' ... ');var u=new SpeechSynthesisUtterance(normalize(tx));u.lang='id-ID';u.rate=0.95*S.rate;speechSynthesis.speak(u)}catch(e){}}
+var VOICE_PREF=['Google Bahasa Indonesia','Microsoft Gadis Online','Microsoft Ardi Online','Microsoft Gadis','Microsoft Andika','Damayanti'];
+function voiceList(){try{return speechSynthesis.getVoices().filter(function(v){return /^id/i.test(v.lang)})}catch(e){return[]}}
+function bestVoice(){var vs=voiceList();if(S.voiceName){var m=vs.filter(function(v){return v.name===S.voiceName})[0];if(m)return m}
+ for(var i=0;i<VOICE_PREF.length;i++){var f=vs.filter(function(v){return v.name.indexOf(VOICE_PREF[i])>=0})[0];if(f)return f}return vs.filter(function(v){return !v.localService})[0]||vs[0]||null}
+function renderVoicePick(){var e=document.getElementById('voicePick');if(!e)return;var vs=voiceList(),b=bestVoice();e.innerHTML=vs.length?vs.map(function(v){return'<option'+(b&&v.name===b.name?' selected':'')+'>'+v.name+'</option>'}).join(''):'<option>Tidak ada suara Indonesia di browser ini</option>'}
+try{speechSynthesis.onvoiceschanged=renderVoicePick}catch(e){}
+function speakFrom(){try{if(!('speechSynthesis'in window)||POSTS[S.cur].audioOnly)return;stopSpeech();var p=POSTS[S.cur],k=curSeg(),tx=segTexts(p).slice(k).join(' ... ');var u=new SpeechSynthesisUtterance(normalize(tx));u.lang='id-ID';var bv=bestVoice();if(bv)u.voice=bv;u.rate=0.92*S.rate;u.pitch=0.95;speechSynthesis.speak(u)}catch(e){}}
 function seekSeg(i,k){if(S.cur!==i){S.cur=i;S.dur=secs(POSTS[i].dur)}S.t=segTimes(i)[k][0]+0.01;S.playing=true;startTick();speakFrom();updPlayer()}
 function seekPct(v){S.t=S.dur*v/100;if(S.playing)speakFrom();updPlayer()}
 function skip(s){S.t=Math.min(S.dur,Math.max(0,S.t+s));if(S.playing)speakFrom();updPlayer()}
@@ -475,7 +485,7 @@ function highlight(){var k=curSeg();var r=$('reader');if(S.view===S.cur&&r){r.qu
  $('lyric').querySelectorAll('p').forEach(function(e,j){e.classList.toggle('on',j===k)})}
 function updPlayer(){if(S.cur===null)return;var p=POSTS[S.cur];$('mini').classList.add('on');$('miniSq').className='sq '+CATS[p.cat].c;$('miniT').textContent=p.t;$('miniA').textContent=p.a+' · '+fmt(S.t)+' / '+p.dur;$('miniBtn').textContent=S.playing?'❚❚':'▶';$('fullBtn').textContent=S.playing?'❚❚':'▶';$('miniPb').style.width=(S.t/S.dur*100)+'%';$('scrub').value=S.t/S.dur*100;$('tCur').textContent=fmt(S.t);$('tTot').textContent=p.dur;highlight();if($('s-kanal').classList.contains('on'))renderKanal()}
 function openFull(){if(S.cur===null){S.cur=0;S.dur=secs(POSTS[0].dur)}var p=POSTS[S.cur];$('fullArt').className='art '+CATS[p.cat].c;$('fullArt').textContent=p.ref;$('fullT').textContent=p.t+' · '+p.d;$('fullA').textContent=p.a+(p.ai?' · Suara AI':'');$('fullCat').textContent=CATS[p.cat].n;
- $('lyric').innerHTML=segTexts(p).map(function(t,k){return'<p onclick="seekSeg('+S.cur+','+k+')">'+t+'</p>'}).join('');var n=POSTS[(S.cur+1)%POSTS.length];$('nextUp').textContent='Berikutnya: '+n.t;$('full').classList.add('on');updPlayer()}
+ $('lyric').innerHTML=segTexts(p).map(function(t,k){return'<p onclick="seekSeg('+S.cur+','+k+')">'+t+'</p>'}).join('');var n=POSTS[(S.cur+1)%POSTS.length];$('nextUp').textContent='Berikutnya: '+n.t;$('full').classList.add('on');renderVoicePick();updPlayer()}
 function closeFull(){$('full').classList.remove('on')}
 function share(i){if(i==null)i=0;var p=POSTS[i];var url='https://diakonline.id/r/'+p.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');try{navigator.clipboard.writeText(url)}catch(e){}toast('Tautan disalin: '+url)}
 function closeSheet(){document.querySelectorAll('.sheet').forEach(function(s){s.classList.remove('on')})}
@@ -531,7 +541,7 @@ function logout(){S.user=null;renderTop()}
 var DAYS=['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],MON=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 function fmtDate(iso){var d=new Date(iso+'T00:00:00');if(isNaN(d))return iso;return DAYS[d.getDay()]+', '+d.getDate()+' '+MON[d.getMonth()]+' '+d.getFullYear()}
 var MY=[
-{t:'Gembala yang Tidak Pernah Lelah',ref:'Mzm. 23:1-3',date:'2026-11-21',cat:'umum',verse:POSTS[0].verse,body:POSTS[0].body.join('\n\n'),pray:POSTS[0].pray,k:'pub',audio:true,mode:'ketik',postIdx:0,upd:'21 Nov'},
+{t:'Bejana Kosong yang Tidak Terlalu Sedikit',ref:'2 Raj. 4:1-7',date:'2026-11-24',cat:'umum',verse:POSTS[0].verse,body:POSTS[0].body.join('\n\n'),pray:POSTS[0].pray,k:'pub',audio:true,mode:'ketik',postIdx:0,upd:'21 Nov'},
 {t:'Khotbah: Sukacita Advent',ref:'Luk. 2:10',date:'2026-11-22',cat:'audio',audio:true,verse:'Jangan takut, sebab sesungguhnya aku memberitakan kepadamu kesukaan besar.',body:'',pray:'Tuhan, penuhi kami dengan sukacita Advent. Amin.',k:'draft',mode:'mp3',mp3ok:true,upd:'21 Nov'},
 {t:'Mengenalkan Natal ke Batita',ref:'Luk. 2:7',date:'2026-11-25',cat:'parents',age:'Batita 0–3',verse:'Ia membungkus-Nya dengan lampin dan membaringkan-Nya di dalam palungan.',body:'Tunjukkan gambar palungan kepada anak.',pray:'Tuhan Yesus, terima kasih sudah lahir untuk kami. Amin.',k:'draft',mode:'ketik',upd:'20 Nov'}];
 function myStatus(m){return(m.k==='pub'?(m.rev?'Terbit · ada revisi draf':'Terbit'):('Draf · disimpan '+m.upd))+(m.audio?' · audio tersedia':' · belum ada audio')}
@@ -576,16 +586,15 @@ function doPublish(){closeSheet();var f=collectForm();var tg=[];if(f.mode==='mp3
  if(m&&m.postIdx!=null){POSTS[m.postIdx]=post;Object.assign(m,f);m.k='pub';m.rev=null}
  else{POSTS.push(post);var idx=POSTS.length-1;S.newIds.push(idx);if(m){Object.assign(m,f);m.k='pub';m.postIdx=idx}else{f.k='pub';f.postIdx=idx;MY.unshift(f);S.editIdx=0}}
  renderShelves();toast('Terbit di rak '+CATS[f.cat].n+' dan Baru Terbit · tersimpan di Pustaka');go('home')}
-var KEY='diakon_renungan_v5';
+var KEY='diakon_renungan_v5_2';
 function persist(){try{localStorage.setItem(KEY,JSON.stringify({POSTS:POSTS,MY:MY,saved:S.saved,notes:S.notes,newIds:S.newIds,user:S.user,prog:S.prog,series:SERIES,ch:CH}))}catch(e){}}
 (function(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;POSTS.length=0;d.POSTS.forEach(function(x){POSTS.push(x)});MY.length=0;d.MY.forEach(function(x){MY.push(x)});S.saved=d.saved||[];S.notes=d.notes||{};S.newIds=d.newIds||[];S.user=d.user||null;S.prog=d.prog||{};if(d.series)SERIES=d.series;if(d.ch)CH=d.ch;setTimeout(function(){toast('Draf & pustaka dipulihkan dari penyimpanan perangkat')},300)}catch(e){}})();
 function resetDemo(){try{localStorage.removeItem(KEY)}catch(e){}location.reload()}
 setInterval(persist,2000);window.addEventListener('beforeunload',persist);
 renderSeri('');renderTop();renderChips();renderHero();renderShelves();
-// ---- deep link / embed (untuk workflow.html) ----
 (function(){var q=new URLSearchParams(location.search),sc=q.get('s');if(q.get('embed')==='1'){document.body.classList.add('embed');window.persist=function(){};if(q.get('lbl')!=='1')document.body.classList.remove('showlbl')}
  if(!sc)return;var L=function(){ensureLogin()};
- var M={home:function(){go('home')},read:function(){openPost(0)},full:function(){S.cur=0;S.dur=secs(POSTS[0].dur);S.t=95;openFull()},cari:function(){go('cari')},pustaka:function(){L();go('pustaka')},author:function(){openAuthor('Pdt. Budi Santoso')},
+ var M={home:function(){go('home')},read:function(){openPost(0)},full:function(){S.cur=0;S.dur=secs(POSTS[0].dur);S.t=95;openFull()},cari:function(){go('cari')},pustaka:function(){L();go('pustaka')},author:function(){openAuthor(POSTS[0].a)},
  login:function(){logout();openLogin()},studio:function(){L();go('studio')},ketik:function(){L();newPost('ketik');setForm(MY[2]);generate()},dok:function(){L();newPost('dok')},mp3:function(){L();newPost('mp3');fakeMp3()},
  publish:function(){L();editMy(2);openPublish()},panduan:function(){L();go('panduan')},kanal:function(){openKanal('audio')},kanalset:function(){L();openKanalSet('audio')},seri:function(){L();newPost('ketik');openSeri()},mini:function(){go('home');S.cur=0;S.dur=secs(POSTS[0].dur);S.t=60;updPlayer()}};
  try{(M[sc]||M.home)()}catch(e){console.error(e)}})();
