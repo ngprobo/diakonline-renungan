@@ -718,5 +718,58 @@
    }
   ],
   "audio": "audio/kepercayaan-mata-uang-kepemimpinan.m4a"
+ },
+ {
+  "id": "iklan-minat",
+  "kategori": "bez",
+  "seri": "Wisdom from Above · Sarapan Surgawi bagi Profesional Muda",
+  "penulis": "Tim DiakonLine",
+  "tanggal": "2026-12-13",
+  "hari": "Minggu",
+  "judul": "Bantu Kami Melanjutkan Pelayanan Ini",
+  "subjudul": "Pesan singkat dari tim DiakonLine",
+  "ref": "Pesan untuk Anda",
+  "ayat": "Selamat pagi. Sebentar lagi, Anda akan mendengarkan renungan harian, kali ini dalam bentuk audio.",
+  "naskah": [
+   {
+    "jenis": "ayat",
+    "teks": "Selamat pagi. Sebentar lagi, Anda akan mendengarkan renungan harian, kali ini dalam bentuk audio."
+   },
+   {
+    "jenis": "isi",
+    "teks": "Kami terinspirasi dari Anda. Yang selalu bergerak, di jalan, di kantor, di tengah kesibukan, namun tidak pernah lupa akan makanan rohani."
+   },
+   {
+    "jenis": "isi",
+    "teks": "Supaya pelayanan ini terus berlanjut, kami butuh partisipasi Anda. Bantu kami membuat aplikasi ini lebih baik, dan bisa terus melayani."
+   },
+   {
+    "jenis": "doa",
+    "teks": "Klik tombol Minat di atas. Mari bertumbuh bersama. Diakon Lain Renungan."
+   }
+  ],
+  "suara": "Achernar",
+  "label": "Suara AI",
+  "pesan": true,
+  "durasi": 33.9,
+  "segmen": [
+   {
+    "start": 0.0,
+    "end": 6.95
+   },
+   {
+    "start": 7.55,
+    "end": 16.79
+   },
+   {
+    "start": 17.39,
+    "end": 27.22
+   },
+   {
+    "start": 27.82,
+    "end": 33.93
+   }
+  ],
+  "audio": "audio/iklan-minat.m4a"
  }
 ]
