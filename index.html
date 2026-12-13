@@ -535,7 +535,7 @@ function closeFull(){$('full').classList.remove('on')}
 function share(i){if(i==null)i=0;var p=POSTS[i];var url='https://diakonline.id/r/'+p.t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');try{navigator.clipboard.writeText(url)}catch(e){}toast('Tautan disalin: '+url)}
 
 // ===== BETA GATE "Berminat" =====
-var HUB_API='https://script.google.com/macros/s/AKfycbwS2WZ7oBhPwd9ypchefDbMJdLfEy1ciQaVo-ewxzsJGNOXdhAIDHiuKSU62YWMajbacw/exec';
+var HUB_API='https://script.google.com/macros/s/AKfycbzh9SHnZtFw2ijS1xL35swysbtdD6gxu2GuFInPF8Wb5VmjJmiaQc9K_C36ggpggtOG8w/exec';
 var HUB_SESI=(function(){try{var k='diakon_sesi',v=sessionStorage.getItem(k);if(!v){v='S'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);sessionStorage.setItem(k,v);v='new:'+v}return v}catch(e){return 'S'+Date.now().toString(36)}})();
 var _baru=HUB_SESI.indexOf('new:')===0;HUB_SESI=HUB_SESI.replace('new:','');
 function hub(ev,o){try{var d={produk:'diakonline',event:ev,sesi:HUB_SESI,sumber:(document.referrer||'langsung').slice(0,120)};for(var k in (o||{}))d[k]=o[k];
